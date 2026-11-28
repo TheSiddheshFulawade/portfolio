@@ -127,7 +127,7 @@ One branch and PR per task (ADR-0005). RD-03 and RD-04 can run in parallel; so c
       before RD-10). Tests first: the list is in the prerendered HTML once for screen readers; the loop copy is aria-hidden; the Pause button
       toggles aria-pressed and stops the motion; with reduced motion no animation and no duplicate; CLS 0 from the strip. CSS keyframes only,
       no scroll-timeline, no new dependency; skills from content/.
-- [ ] RD-09b [content] PayFlow v1.0.0 hand-back (tag 4c381fe, MIT): repin, measured chaos and reconciliation results with conditions, "checked by tests, not formally proven"; both auditors.
+- [x] RD-09b [content] PayFlow v1.0.0 hand-back (tag 4c381fe, MIT): repin, measured chaos and reconciliation results with conditions, "checked by tests, not formally proven"; both auditors.
 - [ ] RD-10 [release] `/release` v1.2.0. Needs the production domain live and the photo, or the user's yes to launch without it.
 
 ## 5. Out of scope
