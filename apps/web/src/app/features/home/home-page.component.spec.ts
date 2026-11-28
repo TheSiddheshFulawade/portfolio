@@ -57,6 +57,13 @@ const contentWith = (resume: { label: string; url: string } | undefined) => prof
 
 let rafQueue: FrameRequestCallback[] = [];
 
+interface ObserverRecord {
+  cb: IntersectionObserverCallback;
+  targets: Element[];
+  disconnected: boolean;
+}
+let observers: ObserverRecord[] = [];
+
 function stubBrowser(reduce: boolean) {
   const ctx = new Proxy({}, { get: () => () => undefined, set: () => true });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
@@ -74,18 +81,24 @@ function stubBrowser(reduce: boolean) {
   }));
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => rafQueue.push(cb));
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
+  observers = [];
   vi.stubGlobal(
     'IntersectionObserver',
     class {
-      constructor(private cb: IntersectionObserverCallback) {}
+      readonly rec: ObserverRecord;
+      constructor(private cb: IntersectionObserverCallback) {
+        this.rec = { cb, targets: [], disconnected: false };
+        observers.push(this.rec);
+      }
       observe(el: Element) {
+        this.rec.targets.push(el);
         this.cb([{ isIntersecting: true, target: el } as IntersectionObserverEntry], this as never);
       }
       unobserve() {
         /* nothing to undo */
       }
       disconnect() {
-        /* nothing to undo */
+        this.rec.disconnected = true;
       }
     },
   );
@@ -254,8 +267,15 @@ describe('HomePageComponent', () => {
     });
   });
 
+  // REQ-HOME-102 (amended 2026-11-28, RD-HOME-102a). Assumed markup: a track [data-testid="tech-track"] holds the
+  // accessible list ul[data-testid="tech-strip"] and, with motion allowed, a loop copy ul[data-testid="tech-strip-copy"]
+  // with aria-hidden="true". The track has class "moving" while motion is allowed and class "paused" while paused
+  // (CSS sets animation-play-state: paused). A button named /pause/i is a toggle with aria-pressed (false = running).
   describe('technology strip (REQ-HOME-102)', () => {
-    it('REQ-HOME-102 lists each distinct technology once, as a list, with no repeated copy for scrolling', async () => {
+    const track = () => screen.getByTestId('tech-track');
+    const pauseButton = () => screen.getByRole('button', { name: /pause/i });
+
+    it('REQ-HOME-102 lists each distinct technology once in the accessible list, all from content', async () => {
       const { content } = await setup();
       const strip = screen.getByTestId('tech-strip');
       const names = within(strip)
@@ -268,14 +288,163 @@ describe('HomePageComponent', () => {
       ]);
 
       expect(strip.tagName === 'UL' || strip.getAttribute('role') === 'list').toBe(true);
+      expect(strip.closest('[aria-hidden="true"]')).toBeNull();
       expect(names.length).toBeGreaterThan(5);
       expect(new Set(names).size).toBe(names.length);
       for (const name of names)
         expect(known.has(name), `${name} is a technology in content`).toBe(true);
-      // Every featured project's stack is on the strip.
       for (const tech of content.featuredProjects.flatMap((p) => p.stack)) {
         expect(names).toContain(tech);
       }
+    });
+
+    it('REQ-HOME-102 the loop copy repeats the list, is aria-hidden and has nothing focusable', async () => {
+      await setup();
+      const strip = screen.getByTestId('tech-strip');
+      const copy = screen.getByTestId('tech-strip-copy');
+      const texts = (el: HTMLElement) =>
+        [...el.querySelectorAll('li')].map((li) => norm(li.textContent));
+
+      expect(copy.getAttribute('aria-hidden')).toBe('true');
+      expect(texts(copy)).toEqual(texts(strip));
+      expect(copy.querySelectorAll('a, button, input, [tabindex]')).toHaveLength(0);
+      // Screen readers meet each technology exactly once.
+      const reachable = screen
+        .getAllByRole('listitem')
+        .filter((li) => li.closest('[data-testid="tech-track"]'));
+      expect(reachable).toHaveLength(texts(strip).length);
+    });
+
+    it('REQ-HOME-102 the strip no longer depends on scroll position', async () => {
+      const { container } = await setup();
+
+      expect(container.innerHTML).not.toMatch(/scroll-timeline|animation-timeline/);
+      expect(track().classList.contains('moving')).toBe(true);
+    });
+
+    it('REQ-HOME-102 REQ-A11Y WCAG 2.2.2 the Pause button is a sibling of the track inside the region, never inside the moving track', async () => {
+      await setup();
+      const region = screen.getByTestId('tech-strip-region');
+
+      expect(region.contains(track())).toBe(true);
+      expect(region.contains(pauseButton())).toBe(true);
+      expect(track().contains(pauseButton())).toBe(false);
+      expect(pauseButton().closest('[data-testid="tech-track"]')).toBeNull();
+    });
+
+    it('REQ-HOME-102 a visible Pause button is a toggle that starts unpressed and the track is not paused', async () => {
+      await setup();
+
+      expect(pauseButton().getAttribute('aria-pressed')).toBe('false');
+      expect(pauseButton().hasAttribute('hidden')).toBe(false);
+      expect(track().classList.contains('paused')).toBe(false);
+    });
+
+    it('REQ-HOME-102 pressing Pause sets aria-pressed and the paused state on the track, pressing again resumes', async () => {
+      await setup();
+
+      fireEvent.click(pauseButton());
+      expect(pauseButton().getAttribute('aria-pressed')).toBe('true');
+      expect(track().classList.contains('paused')).toBe(true);
+
+      fireEvent.click(pauseButton());
+      expect(pauseButton().getAttribute('aria-pressed')).toBe('false');
+      expect(track().classList.contains('paused')).toBe(false);
+    });
+
+    const stripObserver = () =>
+      observers.find((o) => o.targets.includes(screen.getByTestId('tech-strip-region')));
+    const setIntersecting = (o: ObserverRecord, isIntersecting: boolean) =>
+      o.cb(
+        [{ isIntersecting, target: o.targets[0] } as IntersectionObserverEntry],
+        undefined as never,
+      );
+
+    it('REQ-MOT-103 the strip pauses while its region is off screen and resumes in view, and aria-pressed stays the user choice', async () => {
+      const { fixture } = await setup();
+      const o = stripObserver();
+      expect(o, 'the region is observed').toBeDefined();
+      expect(track().classList.contains('offscreen')).toBe(false);
+
+      setIntersecting(o!, false);
+      fixture.detectChanges();
+      expect(track().classList.contains('offscreen')).toBe(true);
+      expect(pauseButton().getAttribute('aria-pressed')).toBe('false');
+
+      setIntersecting(o!, true);
+      fixture.detectChanges();
+      expect(track().classList.contains('offscreen')).toBe(false);
+    });
+
+    it('REQ-MOT-103 the strip pauses while the page is hidden and resumes when it is visible again', async () => {
+      const { fixture } = await setup();
+      const hidden = vi.spyOn(document, 'hidden', 'get');
+
+      hidden.mockReturnValue(true);
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      expect(track().classList.contains('offscreen')).toBe(true);
+      expect(pauseButton().getAttribute('aria-pressed')).toBe('false');
+
+      hidden.mockReturnValue(false);
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      expect(track().classList.contains('offscreen')).toBe(false);
+    });
+
+    it('REQ-MOT-103 the observer is disconnected when the page is destroyed', async () => {
+      const { fixture } = await setup();
+      const o = stripObserver();
+
+      fixture.destroy();
+
+      expect(o?.disconnected).toBe(true);
+    });
+
+    it('REQ-HOME-102 WCAG 2.2.2 an explicit Play wins over hover and focus until the pointer and focus have left', async () => {
+      await setup();
+      const region = screen.getByTestId('tech-strip-region');
+      const button = pauseButton();
+
+      fireEvent.mouseEnter(region);
+      fireEvent.focusIn(button);
+      fireEvent.click(button);
+      fireEvent.click(button);
+      expect(track().classList.contains('paused')).toBe(false);
+      expect(track().classList.contains('resumed')).toBe(true);
+
+      // Pointer leaves while focus stays: still resumed. Focus leaves too: back to the plain hover and focus rules.
+      fireEvent.mouseLeave(region);
+      expect(track().classList.contains('resumed')).toBe(true);
+      fireEvent.focusOut(button);
+      expect(track().classList.contains('resumed')).toBe(false);
+    });
+
+    it('REQ-HOME-102 a fresh entry has not resumed, so hover and focus pause the strip', async () => {
+      await setup();
+
+      fireEvent.mouseEnter(screen.getByTestId('tech-strip-region'));
+      expect(track().classList.contains('resumed')).toBe(false);
+    });
+
+    it('REQ-HOME-102 the Pause label stays constant while the toggle is pressed', async () => {
+      await setup();
+      const label = pauseButton().textContent?.trim();
+
+      fireEvent.click(pauseButton());
+
+      expect(pauseButton().textContent?.trim()).toBe(label);
+      expect(pauseButton().querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(1);
+    });
+
+    it('REQ-HOME-102 REQ-MOT-102 with reduced motion there is no loop copy and no moving class', async () => {
+      await setup({ reduce: true });
+
+      expect(screen.queryByTestId('tech-strip-copy')).toBeNull();
+      expect(track().classList.contains('moving')).toBe(false);
+      expect(within(track()).getAllByRole('listitem').length).toBe(
+        within(screen.getByTestId('tech-strip')).getAllByRole('listitem').length,
+      );
     });
   });
 

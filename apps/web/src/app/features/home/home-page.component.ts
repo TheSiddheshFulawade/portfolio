@@ -78,6 +78,21 @@ export class HomePageComponent {
       .filter((l): l is DecisionLink => l !== undefined),
   }));
 
+  /** True while the user has paused the technology strip (REQ-HOME-102). */
+  protected readonly paused = signal(false);
+  /** Set when the user presses Play: that choice wins over hover and focus until both have left the strip. */
+  protected readonly resumed = signal(false);
+  private hovering = false;
+  private focused = false;
+  /**
+   * Reduced motion, known only in the browser. The server render assumes motion is allowed; the stylesheet already
+   * shows static rows under the media query, so hydration changes no layout.
+   */
+  protected readonly reduced = signal(false);
+  /** True while the strip is off screen or the page is hidden: it stops then, whatever the user chose (REQ-MOT-103). */
+  protected readonly offscreen = signal(false);
+  private readonly stripRef = viewChild.required<ElementRef<HTMLElement>>('stripRegion');
+
   protected readonly groups = resolveSkills(this.content.skills, this.content);
 
   /** The headline's cycling phrase. It starts on the last phrase, which is the prerendered text. */
@@ -95,7 +110,23 @@ export class HomePageComponent {
 
     // Once, within 5 s, and only with motion allowed; reduced motion keeps the final sentence (REQ-MOT-102).
     afterNextRender(() => {
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+      this.reduced.set(reduce);
+      if (reduce) return;
+
+      // The strip runs only while it is in view and the page is visible (REQ-MOT-103).
+      let inView = true;
+      const sync = () => this.offscreen.set(!inView || document.hidden);
+      const observer = new IntersectionObserver((entries) => {
+        inView = entries[entries.length - 1].isIntersecting;
+        sync();
+      });
+      observer.observe(this.stripRef().nativeElement);
+      document.addEventListener('visibilitychange', sync);
+      destroyRef.onDestroy(() => {
+        observer.disconnect();
+        document.removeEventListener('visibilitychange', sync);
+      });
       const { phrases } = this.hero;
       const el = this.phraseRef().nativeElement;
       const timers: ReturnType<typeof setTimeout>[] = [];
@@ -136,6 +167,30 @@ export class HomePageComponent {
         animations.forEach((a) => a.cancel());
       });
     });
+  }
+
+  protected toggle(): void {
+    const next = !this.paused();
+    this.paused.set(next);
+    this.resumed.set(!next);
+  }
+
+  protected enter(): void {
+    this.hovering = true;
+  }
+
+  protected leave(): void {
+    this.hovering = false;
+    if (!this.focused) this.resumed.set(false);
+  }
+
+  protected focusIn(): void {
+    this.focused = true;
+  }
+
+  protected focusOut(): void {
+    this.focused = false;
+    if (!this.hovering) this.resumed.set(false);
   }
 
   private decisionLink(e: DecisionEvidence): DecisionLink | undefined {

@@ -66,7 +66,7 @@ component. Never colour alone: add a word, shape or icon.
 - Animate only `transform` and `opacity` (canvas excepted). Colour changes are instant.
 - Content is complete at rest, without JavaScript and with reduced motion. `prefers-reduced-motion: reduce` shows
   the final state at once, with the same text and numbers.
-- Loops stop when off screen, hidden or settled. Nothing loops forever in CSS.
+- Loops stop when off screen, hidden or settled. Nothing loops forever in CSS, except the Home technology strip (REQ-HOME-102), which has a Pause button and pauses off screen.
 - Route changes fade the page (out 160ms, in 240ms) with view transitions; the header stays put. Skipped for reduced
   motion and for same-page links (`core/motion/route-transition.ts`). Focus still moves to the h1.
 - Hover and enter 240ms or less, `--ease`. No smooth scrolling (it would animate the router's scroll reset).

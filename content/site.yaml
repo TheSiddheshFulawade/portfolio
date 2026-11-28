@@ -143,6 +143,7 @@ ui:
   evidence: Evidence
   thisSite: This site's source
   technologies: Technologies
+  pause: Pause
   educationHeading: Education
   certificationsHeading: Certifications
   achievementsHeading: Achievements
