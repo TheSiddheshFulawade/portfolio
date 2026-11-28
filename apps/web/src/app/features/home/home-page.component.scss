@@ -109,31 +109,29 @@
 // seamlessly: each list ends with the same space that separates its items. The Pause button sits outside the track.
 // Hover and focus within pause it. With reduced motion there is no copy and no movement: the items wrap into rows.
 .strip {
-  position: relative;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   border-block: 1px solid var(--line);
   background: var(--panel);
 
+  // The button has its own column, so items never pass under it.
   .pause {
-    position: absolute;
-    z-index: 1;
-    inset-block-start: 50%;
-    inset-inline-end: var(--gutter);
-    min-height: 2.75rem;
-    padding-inline: 1rem;
-    border: 1px solid var(--control);
-    border-radius: 6px;
-    background: var(--panel);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transform: translateY(-50%);
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline: 1rem var(--gutter);
+  }
 
-    &[aria-pressed='true'] {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+  .icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    fill: currentcolor;
+  }
+
+  .lane {
+    grid-column: 1;
+    grid-row: 1;
+    overflow: hidden;
   }
 
   .track {
@@ -146,8 +144,9 @@
     animation: strip-loop 55s linear infinite;
   }
 
-  &:hover .track,
-  &:focus-within .track,
+  // Hover and focus pause, unless the user has just pressed Play.
+  &:hover .track:not(.resumed),
+  &:focus-within .track:not(.resumed),
   .track.paused,
   .track.offscreen {
     animation-play-state: paused;

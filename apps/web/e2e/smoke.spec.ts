@@ -771,6 +771,55 @@ test('REQ-HOME-102 the Pause button pauses the motion, sets aria-pressed, and pr
   await expect(button).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('REQ-HOME-102 WCAG 2.2.2 pressing Play restarts the strip with the pointer over it and focus kept on the button', async ({
+  page,
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const button = page.getByRole('button', { name: /pause/i });
+  const track = page.getByTestId('tech-track');
+  await track.scrollIntoViewIfNeeded();
+  const x = () => track.evaluate((el) => el.getBoundingClientRect().x);
+
+  // Mouse: click Pause, click Play; the pointer stays over the button, inside the strip.
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  const m0 = await x();
+  await page.waitForTimeout(800);
+  expect((await trackAnimation(page)).state).toBe('running');
+  expect(await x()).toBeLessThan(m0 - 3);
+
+  // Keyboard: focus stays on the button.
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Space');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  const k0 = await x();
+  await page.waitForTimeout(800);
+  expect((await trackAnimation(page)).state).toBe('running');
+  expect(await x()).toBeLessThan(k0 - 3);
+});
+
+test('REQ-HOME-102 items never pass under the Pause button', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const track = page.getByTestId('tech-track');
+  await track.scrollIntoViewIfNeeded();
+  const overlap = await page.evaluate(() => {
+    const b = document
+      .querySelector('[data-testid="tech-strip-region"] button')!
+      .getBoundingClientRect();
+    const lane = document
+      .querySelector('[data-testid="tech-track"]')!
+      .parentElement!.getBoundingClientRect();
+    return { buttonLeft: b.left, laneRight: lane.right, height: b.height };
+  });
+
+  expect(overlap.laneRight).toBeLessThanOrEqual(overlap.buttonLeft);
+  expect(overlap.height).toBeGreaterThanOrEqual(44);
+});
+
 test('REQ-HOME-102 the Pause button stays put while the track moves (it is not inside the track)', async ({
   page,
 }) => {

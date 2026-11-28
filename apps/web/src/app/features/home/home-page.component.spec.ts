@@ -401,6 +401,42 @@ describe('HomePageComponent', () => {
       expect(o?.disconnected).toBe(true);
     });
 
+    it('REQ-HOME-102 WCAG 2.2.2 an explicit Play wins over hover and focus until the pointer and focus have left', async () => {
+      await setup();
+      const region = screen.getByTestId('tech-strip-region');
+      const button = pauseButton();
+
+      fireEvent.mouseEnter(region);
+      fireEvent.focusIn(button);
+      fireEvent.click(button);
+      fireEvent.click(button);
+      expect(track().classList.contains('paused')).toBe(false);
+      expect(track().classList.contains('resumed')).toBe(true);
+
+      // Pointer leaves while focus stays: still resumed. Focus leaves too: back to the plain hover and focus rules.
+      fireEvent.mouseLeave(region);
+      expect(track().classList.contains('resumed')).toBe(true);
+      fireEvent.focusOut(button);
+      expect(track().classList.contains('resumed')).toBe(false);
+    });
+
+    it('REQ-HOME-102 a fresh entry has not resumed, so hover and focus pause the strip', async () => {
+      await setup();
+
+      fireEvent.mouseEnter(screen.getByTestId('tech-strip-region'));
+      expect(track().classList.contains('resumed')).toBe(false);
+    });
+
+    it('REQ-HOME-102 the Pause label stays constant while the toggle is pressed', async () => {
+      await setup();
+      const label = pauseButton().textContent?.trim();
+
+      fireEvent.click(pauseButton());
+
+      expect(pauseButton().textContent?.trim()).toBe(label);
+      expect(pauseButton().querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(1);
+    });
+
     it('REQ-HOME-102 REQ-MOT-102 with reduced motion there is no loop copy and no moving class', async () => {
       await setup({ reduce: true });
 
