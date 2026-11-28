@@ -199,6 +199,7 @@
 
     .track,
     .track.moving {
+      display: block;
       width: auto;
       max-width: var(--layout-max);
       margin-inline: auto;
