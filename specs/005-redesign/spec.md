@@ -35,7 +35,9 @@ systems they can break and watch recover. A specialist who looks closely finds n
 
 - REQ-HOME-101 THE headline SHALL be complete in the prerendered HTML; its last phrase MAY cycle once through `hero.phrases`,
   ending within 5 s on the prerendered phrase. Screen readers get one fixed sentence.
-- REQ-HOME-102 THE technology strip SHALL move only with the scroll and wrap into rows with reduced motion or no support.
+- REQ-HOME-102 THE technology strip SHALL scroll continuously from right to left at a calm speed, loop without a visible jump,
+  pause on hover and keyboard focus, offer a visible Pause/Play button (WCAG 2.2.2), and show as static wrapped rows with reduced motion.
+  (Amended 2026-11-28, approved by the user: was "SHALL move only with the scroll and wrap into rows with reduced motion or no support".)
 - REQ-HOME-103 THE invariant field SHALL draw Σ = 0 with one dot per entry (a debit or a credit; two dots are one transaction) and
   offer: drop a node, partition, deliver twice. The two entries of a transaction move together, and whole transactions are
   delivered twice. A committed entry is never shown as uncommitted. Counters come from the model, never from pixels:
@@ -120,6 +122,10 @@ One branch and PR per task (ADR-0005). RD-03 and RD-04 can run in parallel; so c
       adds an outbox row with the stored reply's message id and no inbox row; a redelivered reply adds neither; each COMPLETED has exactly
       one capture (one payer debit, one payee credit); REVERSED and REJECTED move no money between wallets; no negative balance, held = 0 at a terminal state. Repin payflow first.
 - [ ] RD-09 [review] Both auditors on every page and simulation (PASS), `ui-reviewer`, `security-auditor`, `perf-auditor`; claim register complete.
+- [ ] RD-HOME-102a [web] Continuous technology strip (amended REQ-HOME-102, approved by the user 2026-11-28; branch fix/continuous-strip, merged
+      before RD-10). Tests first: the list is in the prerendered HTML once for screen readers; the loop copy is aria-hidden; the Pause button
+      toggles aria-pressed and stops the motion; with reduced motion no animation and no duplicate; CLS 0 from the strip. CSS keyframes only,
+      no scroll-timeline, no new dependency; skills from content/.
 - [ ] RD-10 [release] `/release` v1.2.0. Needs the production domain live and the photo, or the user's yes to launch without it.
 
 ## 5. Out of scope
