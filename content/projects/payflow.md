@@ -94,7 +94,7 @@ not the browser model above. Every figure is one run, on the machine named with 
 the kill) with a known mix of outcomes and injects its fault once 20 requests are accepted. Every payment must end
 within 3 minutes after the last request is answered, and all six invariants must hold. They held in every run below.
 Each time is the whole scenario in whole seconds, rounded down: from the start of the test (just before its wallets
-are seeded) until every payment is final and the six invariants have passed, read every 2 s. It includes sending the
+are seeded) until every payment is in a terminal state and the six invariants have passed, read every 2 s. It includes sending the
 batch and the injected outage or pause. It is not a recovery time or a latency.
 
 | Scenario | Fault                                                           | Laptop | GitHub runner |
