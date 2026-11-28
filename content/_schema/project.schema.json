@@ -38,6 +38,10 @@
       "enum": ["in-development", "released"],
       "description": "Release state; in-development needs proven and planned (REQ-ACC-005)"
     },
+    "simulation": {
+      "enum": ["saga", "settlement"],
+      "description": "The browser simulation the Projects page shows under this project"
+    },
     "proven": {
       "type": "array",
       "minItems": 1,

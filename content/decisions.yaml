@@ -1,5 +1,5 @@
 # Engineering decisions shown on Home (REQ-HOME-105): choice, rejected option, reason, cost and evidence.
-# Evidence points at the repository files at a recorded commit: payflow 167d172, settlement-lab b863270
+# Evidence points at the repository files at a recorded commit: payflow 5f371dd, settlement-lab b863270
 # (README) and 3eb119a (measured results). Claims are in docs/accuracy/claims.md.
 id: decisions
 published: true
@@ -14,9 +14,9 @@ items:
     cost: The orchestrator knows every step, so it is coupled to all of them.
     evidence:
       - label: PayFlow, ADR-0002 decision 2
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/167d172/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
       - label: PayFlow, SPEC section 4
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/167d172/SPEC.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/SPEC.md
   - id: hold-then-capture
     order: 20
     title: Hold funds, then capture
@@ -26,9 +26,9 @@ items:
     cost: A hold is extra state. Every failure from the moment a hold may exist needs a release, the release must be safe to repeat, and a payment that has been captured is not undone this way.
     evidence:
       - label: PayFlow, ADR-0002 decision 3
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/167d172/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
       - label: PayFlow, SPEC section 4
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/167d172/SPEC.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/SPEC.md
   - id: transactional-outbox
     order: 30
     title: Transactional outbox
@@ -38,9 +38,9 @@ items:
     cost: Delivery becomes at least once, and the polling relay adds some latency and database load.
     evidence:
       - label: PayFlow, ADR-0002 decision 4
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/167d172/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
       - label: PayFlow, messaging module tests (OutboxWriterTest, OutboxRelayTest)
-        url: https://github.com/TheSiddheshFulawade/payflow/tree/167d172/messaging/src/test/java/com/siddheshfulawade/payflow/messaging
+        url: https://github.com/TheSiddheshFulawade/payflow/tree/5f371dd/messaging/src/test/java/com/siddheshfulawade/payflow/messaging
   - id: idempotent-inbox
     order: 40
     title: Idempotent inbox
@@ -50,9 +50,9 @@ items:
     cost: Each consumer keeps a processed-message table, and someone has to decide how long to keep its rows.
     evidence:
       - label: PayFlow, ADR-0002 decision 5
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/167d172/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
       - label: PayFlow, messaging module tests (IdempotentConsumerTest)
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/167d172/messaging/src/test/java/com/siddheshfulawade/payflow/messaging/IdempotentConsumerTest.java
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/messaging/src/test/java/com/siddheshfulawade/payflow/messaging/IdempotentConsumerTest.java
   - id: ordered-locking
     order: 50
     title: Ordered locking
@@ -74,4 +74,4 @@ items:
     cost: Row mapping is written by hand, and there is no change tracking to lean on.
     evidence:
       - label: PayFlow, ADR-0002 decision 10
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/167d172/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md

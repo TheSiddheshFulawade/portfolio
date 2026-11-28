@@ -1,7 +1,7 @@
 import { createRng } from './rng';
 
 /**
- * A simplified model of the PayFlow saga in payflow `SPEC.md` section 4, read at commit 167d172 (PF-01 to PF-06 merged).
+ * A simplified model of the PayFlow saga in payflow `SPEC.md` section 4, read at commit 5f371dd (PF-01 to PF-07 merged).
  * Pure and deterministic: no clock, timers or DOM. Time is model time in ms, advanced by the model itself.
  * Each `step()` is exactly one of: a commit, one delivery, one relay ack, one fault toggle or one sweeper re-send.
  * An inbox row, the effect and the outgoing message of a delivery commit in the same step.

@@ -116,7 +116,9 @@ export class SettlementBoardComponent {
   protected readonly mode = signal<LabMode>('ordered');
   protected readonly fault = signal<LabFault>('none');
   protected readonly playing = signal(false);
-  private readonly started = signal(false);
+  /** False in the prerendered page, true once it is live: a choice made before hydration would be lost. */
+  protected readonly hydrated = signal(false);
+  protected readonly started = signal(false);
 
   private sim = this.fresh();
   protected readonly snap = signal(this.sim.snapshot);
@@ -127,11 +129,13 @@ export class SettlementBoardComponent {
     const verdict = this.verdict();
     const words = this.copy.invariants;
     return INVARIANTS.map((name) => {
-      if (verdict === null) return { name, state: 'idle', word: words['notChecked'] };
-      if (verdict === 'not-evaluated') return { name, state: 'none', word: words['notEvaluated'] };
+      if (verdict === null)
+        return { name, parts: name.split('_'), state: 'idle', word: words['notChecked'] };
+      if (verdict === 'not-evaluated')
+        return { name, parts: name.split('_'), state: 'none', word: words['notEvaluated'] };
       return verdict[name]
-        ? { name, state: 'pass', word: words['pass'] }
-        : { name, state: 'fail', word: words['fail'] };
+        ? { name, parts: name.split('_'), state: 'pass', word: words['pass'] }
+        : { name, parts: name.split('_'), state: 'fail', word: words['fail'] };
     });
   });
 
@@ -232,6 +236,7 @@ export class SettlementBoardComponent {
     const theme = inject(ThemeService).theme;
     // Browser only: nothing here runs during prerendering.
     afterNextRender(() => {
+      this.hydrated.set(true);
       const canvas = this.chartRef()?.nativeElement;
       if (canvas) this.chart = new OutboxChart(canvas);
       this.drawChart();

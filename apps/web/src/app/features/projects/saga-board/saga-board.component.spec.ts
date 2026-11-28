@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { fireEvent, render, screen } from '@testing-library/angular';
@@ -16,7 +17,7 @@ import { SagaBoardComponent } from './saga-board.component';
 //     requestAnimationFrame, never on load, never on timers.
 //   - static copy comes from content/saga.yaml through core/content/saga-content.ts (`sagaContent`, imported only by the
 //     board): sagaContent.board = { heading, label ("Simplified model"), lead, notes: string[] (rendered verbatim; they
-//     name payflow 167d172 and say PF-07 to PF-12 are "specified, not built yet"), reversed: string (the REVERSED
+//     name payflow 5f371dd and say PF-08 to PF-12 are "specified, not built yet"), reversed: string (the REVERSED
 //     explanation: an authorisation reversal, any hold released, nothing captured) }.
 //   - <select> labelled "Scenario" with the six model scenarios as values; each option text contains that scenario's
 //     SCENARIO_LABELS label. The label of the chosen scenario is also shown as visible text outside the select.
@@ -413,25 +414,39 @@ describe('REQ-ACC-004 REQ-ACC-005 labels and copy', () => {
     for (const n of sagaContent.board.notes) expect(text()).toContain(norm(n));
   });
 
-  it('REQ-ACC-005 the notes name payflow 167d172 and say PF-07 to PF-12 are specified, not built yet', () => {
+  it('REQ-ACC-005 the notes name payflow 5f371dd and say PF-08 to PF-12 are specified, not built yet', () => {
     const notes = sagaContent.board.notes.join(' ');
 
-    expect(notes).toContain('167d172');
+    expect(notes).toContain('5f371dd');
     expect(notes).not.toContain('8566bf4');
-    expect(notes).toMatch(/PF-07/);
+    expect(notes).toMatch(/PF-08/);
+    expect(notes).toMatch(/PF-01 to PF-07/);
     expect(notes).toMatch(/PF-12/);
     expect(notes).toMatch(/specified, not built yet/);
     expect(notes).not.toMatch(/production[- ]ready|fully tested|end-to-end tested/i);
   });
 
-  it('REQ-ACC-005 every scenario option carries its label in text', async () => {
+  it('REQ-ACC-005 every scenario option shows the scenario name only; the label stays in text outside the select', async () => {
     stubBrowser();
     await render(SagaBoardComponent, { inputs: { seed: SEED } });
     const select = screen.getByLabelText('Scenario') as HTMLSelectElement;
 
     expect([...select.options].map((o) => o.value)).toEqual(SCENARIOS);
     for (const o of select.options)
-      expect(norm(o.textContent)).toContain(SCENARIO_LABELS[o.value as Scenario]);
+      expect(norm(o.textContent)).toBe(sagaContent.board.scenarios[o.value as Scenario]);
+  });
+
+  it('RD-09 O-21 the scenario select and the run button are disabled in the prerendered template and enabled once live', async () => {
+    const html = readFileSync(
+      join(process.cwd(), 'src/app/features/projects/saga-board/saga-board.component.html'),
+      'utf8',
+    );
+    stubBrowser();
+    await render(SagaBoardComponent, { inputs: { seed: SEED } });
+
+    expect(html.match(/\[disabled\]="!hydrated\(\)"/g)).toHaveLength(2);
+    expect((screen.getByLabelText('Scenario') as HTMLSelectElement).disabled).toBe(false);
+    expect((screen.getAllByRole('button')[0] as HTMLButtonElement).disabled).toBe(false);
   });
 
   it.each(SCENARIOS)(
@@ -486,7 +501,7 @@ describe('REQ-ACC-004 REQ-ACC-005 labels and copy', () => {
     const ts = readFileSync(`${dir}saga-board.component.ts`, 'utf8');
 
     expect(html + ts).not.toMatch(
-      /authori[sz]ation reversal|simplified model|167d172|not built yet/i,
+      /authori[sz]ation reversal|simplified model|5f371dd|not built yet/i,
     );
   });
 

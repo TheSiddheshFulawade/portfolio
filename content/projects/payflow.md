@@ -3,7 +3,7 @@ id: payflow
 published: true
 featured: true
 order: 10
-updated: 2026-11-27
+updated: 2026-11-28
 title: PayFlow
 tagline: A payment saga across three services. Reserve funds, check risk, capture.
 status: In development
@@ -17,16 +17,17 @@ proven:
   - "payment-service: creation commits RECEIVED and RESERVING together; the three success replies then move it through RISK_CHECKING and CAPTURING to COMPLETED, and a refused reserve ends REJECTED; the same Idempotency-Key and body returns the original payment and creates nothing, the same key with another body is refused with 422; a late, duplicate or other-attempt reply does not change the payment, its events or its outbox; property tests check that a terminal state is reached at most once and never left."
   - "Compensation and timeouts: a risk rejection or a failed capture moves the payment to RELEASING, sends ReleaseFunds and ends REVERSED when the wallet confirms the release; a re-sent or redelivered rejection adds no second release; a reply from an older attempt, or after the payment ended, changes nothing. A step with no reply by its deadline is re-sent up to 3 times under a new message id, then compensated with ReleaseFunds: any hold is released, and a hold the wallet already captured ends the payment COMPLETED; a release is re-sent until the wallet answers, so a payment cannot end REVERSED while money is held. A payment whose command is still unsent in the outbox is postponed, not re-sent or released."
   - "Recovery sweeper: two sweepers running at once never take the same payment; a payment that fails to sweep does not stop the others; a reply that was parked on the dead-letter topic is recovered by the re-send. A jqwik state-machine property runs 1,500 random scenarios with crashes, late and duplicate replies and sweeps, and checks the saga's safety rules after every step and that every payment reaches a terminal state once the faults stop."
+  - "Security (PF-07): payment-service, wallet-service and risk-service are OAuth 2.0 resource servers. Every endpoint except the health check refuses a request with no token, an unsigned or forged token, an expired token, or a token with the wrong issuer or audience, with a 401 problem details response; the exact realm role names decide access, and a valid token without the role gets 403. The client id of a payment is the token subject and cannot be claimed in a header. A client reads only the payments it created: another client's payment answers 404, the same as an unknown id. wallet-service holds money only for the wallet's owner; any other requester gets `FundsRejected` with reason `OWNER_MISMATCH`, which ends the payment `REJECTED` and reveals nothing about the balance, and a re-sent or redelivered reserve is answered the same way. One test validates a token from a real Keycloak container."
   - "CI at this commit: unit tests on Linux and Windows with JDK 21 and 25, and the Testcontainers integration tests on Linux, all green."
 planned:
-  - "Security: OAuth 2.0 resource servers validating Keycloak JWTs. Until then the client id is a constant and the services listen on loopback by default (PF-07)."
   - "Dockerfiles, a full Docker Compose stack and a demo script (PF-08)."
   - "Chaos tests that stop services and the Kafka broker in the middle of payments, then check the money invariants (PF-09)."
   - "End-of-day reconciliation with Spring Batch (PF-10)."
   - "README with diagrams and a measured reconciliation run (PF-11) and the v1.0.0 release (PF-12)."
+simulation: saga
 ---
 
-> Original work, built in public. It uses no employer design, naming, code or data. State described here: commit `167d172`.
+> Original work, open source (MIT), built in public. It uses no employer design, naming, code or data. State described here: commit `5f371dd`.
 
 ## The problem
 
@@ -43,7 +44,7 @@ risk-service applies payment, daily and velocity limits. Money is held first, th
 card authorisation and capture. In cards a capture submits the payment for clearing and money moves at settlement;
 here capture moves the balance at once.
 
-1. `ReserveFunds` to wallet. `FundsReserved` moves the saga on; `FundsRejected` ends the payment `REJECTED`.
+1. `ReserveFunds` to wallet. `FundsReserved` moves the saga on; `FundsRejected` (insufficient funds, a frozen or unknown wallet, or a requester who does not own the payer wallet) ends the payment `REJECTED`.
 2. `CheckRisk` to risk. `RiskApproved` moves the saga on; `RiskRejected` leads to `ReleaseFunds`, then `REVERSED`.
 3. `CaptureFunds` to wallet. `FundsCaptured` completes the payment; `CaptureFailed` leads to `ReleaseFunds`, then `REVERSED`.
 

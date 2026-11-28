@@ -27,6 +27,8 @@
         "lead",
         "notes",
         "chartCaption",
+        "chartEmpty",
+        "logEmpty",
         "controls",
         "status",
         "invariants",
@@ -41,6 +43,8 @@
         "label": { "$ref": "#/definitions/text" },
         "lead": { "$ref": "#/definitions/text" },
         "chartCaption": { "$ref": "#/definitions/text" },
+        "chartEmpty": { "$ref": "#/definitions/text" },
+        "logEmpty": { "$ref": "#/definitions/text" },
         "notes": {
           "type": "array",
           "minItems": 6,

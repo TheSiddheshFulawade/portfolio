@@ -19,13 +19,13 @@
         }
       </ul>
     </div>
-    @switch (project.id) {
-      @case ('payflow') {
+    @switch (project.simulation) {
+      @case ('saga') {
         @defer (on idle; hydrate on viewport) {
           <sf-saga-board />
         }
       }
-      @case ('settlement-lab') {
+      @case ('settlement') {
         <section class="lab" aria-labelledby="lab-title">
           <h2 id="lab-title">{{ lab.heading }}</h2>
           @defer (on idle; hydrate on viewport) {

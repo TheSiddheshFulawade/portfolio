@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
@@ -450,5 +451,57 @@ describe('REQ-ACC-003 the outbox chart draws only the model', () => {
     expect(expectedDepth.length).toBeGreaterThan(0);
     expect(expectedBreaker.length).toBeGreaterThan(1);
     expect(last.depth.at(-1)?.depth ?? 0).toBe(sim.snapshot.outboxDepth);
+  });
+});
+
+describe('RD-09 O-20 invariant names, empty states', () => {
+  it('REQ-A11Y-101 invariant names may break only after an underscore, never inside a word', async () => {
+    stubBrowser();
+    await board('ordered', 'none');
+
+    const codes = within(screen.getByRole('list', { name: 'Invariants' })).getAllByText(
+      (_, el) => el?.tagName === 'CODE',
+    );
+
+    expect(codes).toHaveLength(6);
+    for (const code of codes) {
+      const name = code.textContent ?? '';
+      expect(NAMES as readonly string[]).toContain(name);
+      expect(code.querySelectorAll('wbr')).toHaveLength(name.split('_').length - 1);
+      for (const wbr of Array.from(code.querySelectorAll('wbr')))
+        expect(wbr.previousSibling?.textContent?.endsWith('_')).toBe(true);
+    }
+  });
+
+  it('REQ-MOT-102 at rest the chart and the step log show a one-line placeholder from content, gone after a run', async () => {
+    stubBrowser({ reduced: true });
+    await board('ordered', 'none');
+
+    expect(text()).toContain('Run the model to see the outbox depth.');
+    expect(text()).toContain('The step log fills when you run the model.');
+
+    run();
+
+    expect(text()).not.toContain('Run the model to see the outbox depth.');
+    expect(text()).not.toContain('The step log fills when you run the model.');
+  });
+});
+
+describe('RD-09 O-21 controls are disabled until hydrated', () => {
+  it('REQ-A11Y-101 the template disables both selects and Run until hydrated, and they are enabled once the page is live', async () => {
+    const html = readFileSync(
+      join(
+        process.cwd(),
+        'src/app/features/projects/settlement-board/settlement-board.component.html',
+      ),
+      'utf8',
+    );
+    stubBrowser();
+    await board('ordered', 'none');
+
+    expect(html.match(/\[disabled\]="!hydrated\(\)"/g)).toHaveLength(3);
+    expect((screen.getByLabelText('Ledger mode') as HTMLSelectElement).disabled).toBe(false);
+    expect((screen.getByLabelText('Fault') as HTMLSelectElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Run' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

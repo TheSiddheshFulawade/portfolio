@@ -19,6 +19,7 @@ stack:
     Spring Boot,
   ]
 repo: https://github.com/TheSiddheshFulawade/settlement-lab
+simulation: settlement
 ---
 
 > Original work, built in public. It uses no employer design, naming, code or data.
