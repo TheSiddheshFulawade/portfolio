@@ -3,10 +3,10 @@ id: settlement-lab
 published: true
 featured: true
 order: 20
-updated: 2026-11-27
+updated: 2026-11-28
 title: Settlement Lab
 tagline: A transfer engine tested to conserve money under concurrency, duplicates and downstream faults.
-status: "Engine measured, API built and tested but not deployed: run it locally from release v1.0.1 (open source, MIT)"
+status: "Engine measured, API built and tested but not deployed: run it locally from release v1.0.1"
 stack:
   [
     Java 21,

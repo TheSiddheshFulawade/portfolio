@@ -49,7 +49,7 @@ A fix to a claim is re-audited; the author of a change never passes their own cl
 - **Reconciliation**: comparing two independent records and explaining every difference.
 - **RTGS**: real-time gross settlement: each payment settles individually, without netting. **NEFT**: half-hourly batches,
   24x7, deferred net settlement.
-- **OWNER_MISMATCH**: the reason of a PayFlow `FundsRejected` when the requester does not own the payer wallet. It is checked before status and funds (`WalletCommandHandler` l.102-107 at payflow 5f371dd); nothing is held and the payment ends `REJECTED`.
+- **OWNER_MISMATCH**: the reason of a PayFlow `FundsRejected` when the requester does not own the payer wallet. It is checked after the unknown-wallet check and before status and funds (`WalletCommandHandler` l.102-107 at payflow 5f371dd); no money is held, the hold row is stored `REJECTED` so a re-sent or redelivered reserve gets the same answer, and the payment ends `REJECTED`.
 - **Exactly once**: say what it applies to. Delivery is at least once; the _effect_ happens once, through idempotency.
 
 ## Traps already found (check them every time)
