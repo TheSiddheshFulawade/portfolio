@@ -57,6 +57,13 @@ const contentWith = (resume: { label: string; url: string } | undefined) => prof
 
 let rafQueue: FrameRequestCallback[] = [];
 
+interface ObserverRecord {
+  cb: IntersectionObserverCallback;
+  targets: Element[];
+  disconnected: boolean;
+}
+let observers: ObserverRecord[] = [];
+
 function stubBrowser(reduce: boolean) {
   const ctx = new Proxy({}, { get: () => () => undefined, set: () => true });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
@@ -74,18 +81,24 @@ function stubBrowser(reduce: boolean) {
   }));
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => rafQueue.push(cb));
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
+  observers = [];
   vi.stubGlobal(
     'IntersectionObserver',
     class {
-      constructor(private cb: IntersectionObserverCallback) {}
+      readonly rec: ObserverRecord;
+      constructor(private cb: IntersectionObserverCallback) {
+        this.rec = { cb, targets: [], disconnected: false };
+        observers.push(this.rec);
+      }
       observe(el: Element) {
+        this.rec.targets.push(el);
         this.cb([{ isIntersecting: true, target: el } as IntersectionObserverEntry], this as never);
       }
       unobserve() {
         /* nothing to undo */
       }
       disconnect() {
-        /* nothing to undo */
+        this.rec.disconnected = true;
       }
     },
   );
@@ -337,6 +350,55 @@ describe('HomePageComponent', () => {
       fireEvent.click(pauseButton());
       expect(pauseButton().getAttribute('aria-pressed')).toBe('false');
       expect(track().classList.contains('paused')).toBe(false);
+    });
+
+    const stripObserver = () =>
+      observers.find((o) => o.targets.includes(screen.getByTestId('tech-strip-region')));
+    const setIntersecting = (o: ObserverRecord, isIntersecting: boolean) =>
+      o.cb(
+        [{ isIntersecting, target: o.targets[0] } as IntersectionObserverEntry],
+        undefined as never,
+      );
+
+    it('REQ-MOT-103 the strip pauses while its region is off screen and resumes in view, and aria-pressed stays the user choice', async () => {
+      const { fixture } = await setup();
+      const o = stripObserver();
+      expect(o, 'the region is observed').toBeDefined();
+      expect(track().classList.contains('offscreen')).toBe(false);
+
+      setIntersecting(o!, false);
+      fixture.detectChanges();
+      expect(track().classList.contains('offscreen')).toBe(true);
+      expect(pauseButton().getAttribute('aria-pressed')).toBe('false');
+
+      setIntersecting(o!, true);
+      fixture.detectChanges();
+      expect(track().classList.contains('offscreen')).toBe(false);
+    });
+
+    it('REQ-MOT-103 the strip pauses while the page is hidden and resumes when it is visible again', async () => {
+      const { fixture } = await setup();
+      const hidden = vi.spyOn(document, 'hidden', 'get');
+
+      hidden.mockReturnValue(true);
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      expect(track().classList.contains('offscreen')).toBe(true);
+      expect(pauseButton().getAttribute('aria-pressed')).toBe('false');
+
+      hidden.mockReturnValue(false);
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      expect(track().classList.contains('offscreen')).toBe(false);
+    });
+
+    it('REQ-MOT-103 the observer is disconnected when the page is destroyed', async () => {
+      const { fixture } = await setup();
+      const o = stripObserver();
+
+      fixture.destroy();
+
+      expect(o?.disconnected).toBe(true);
     });
 
     it('REQ-HOME-102 REQ-MOT-102 with reduced motion there is no loop copy and no moving class', async () => {

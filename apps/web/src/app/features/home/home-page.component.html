@@ -47,7 +47,7 @@
   }
 </section>
 
-<div class="strip" data-testid="tech-strip-region">
+<div #stripRegion class="strip" data-testid="tech-strip-region">
   @if (!reduced()) {
     <button
       type="button"
@@ -58,7 +58,13 @@
       {{ ui['pause'] }}
     </button>
   }
-  <div class="track" data-testid="tech-track" [class.moving]="!reduced()" [class.paused]="paused()">
+  <div
+    class="track"
+    data-testid="tech-track"
+    [class.moving]="!reduced()"
+    [class.paused]="paused()"
+    [class.offscreen]="offscreen()"
+  >
     <ul data-testid="tech-strip" [attr.aria-label]="ui['technologies']">
       @for (tech of technologies; track tech) {
         <li>{{ tech }}</li>

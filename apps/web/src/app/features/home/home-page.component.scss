@@ -148,7 +148,8 @@
 
   &:hover .track,
   &:focus-within .track,
-  .track.paused {
+  .track.paused,
+  .track.offscreen {
     animation-play-state: paused;
   }
 
