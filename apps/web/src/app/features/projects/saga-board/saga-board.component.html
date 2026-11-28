@@ -12,15 +12,21 @@
   <div class="bar">
     <div class="control">
       <label for="saga-scenario">{{ copy.controls['scenario'] }}</label>
-      <select id="saga-scenario" (change)="choose($any($event.target).value)">
+      <select
+        id="saga-scenario"
+        [disabled]="!hydrated()"
+        (change)="choose($any($event.target).value)"
+      >
         @for (s of scenarios; track s) {
           <option [value]="s" [selected]="s === scenario()">
-            {{ copy.scenarios[s] }} ({{ labels[s] }})
+            {{ copy.scenarios[s] }}
           </option>
         }
       </select>
     </div>
-    <button type="button" class="btn solid run" (click)="toggle()">{{ buttonText() }}</button>
+    <button type="button" class="btn solid run" [disabled]="!hydrated()" (click)="toggle()">
+      {{ buttonText() }}
+    </button>
   </div>
 
   <p class="coverage">{{ copy.fields['coverage'] }} {{ label() }}</p>

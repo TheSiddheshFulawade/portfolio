@@ -57,7 +57,7 @@ test('REQ-PAGE-001 an unknown path returns 404 with the not-found page', async (
   expect(await seriousViolations(page)).toEqual([]);
 });
 
-for (const width of [320, 960, 1024, 1100, 1280, 1440]) {
+for (const width of [320, 641, 768, 960, 1000, 1024, 1100, 1280, 1440]) {
   test(`REQ-UI-003 no route scrolls sideways at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
 
@@ -67,6 +67,23 @@ for (const width of [320, 960, 1024, 1100, 1280, 1440]) {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow, route).toBe(0);
+    }
+  });
+}
+
+for (const width of [641, 768, 1000]) {
+  test(`REQ-UI-003 row titles on / and /projects keep a readable width at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+
+    for (const route of ['/', '/projects']) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+      const widths = await page.$$eval('.row > h3', (els) =>
+        els.map((el) => el.getBoundingClientRect().width),
+      );
+      if (route === '/') expect(widths.length, route).toBeGreaterThan(0);
+      for (const w of widths) expect(w, route).toBeGreaterThanOrEqual(120);
     }
   });
 }

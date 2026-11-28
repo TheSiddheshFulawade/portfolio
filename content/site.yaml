@@ -16,11 +16,11 @@ hero:
     - broker outages.
     - partial failure.
   srSentence: I build payment systems designed to stay correct under partial failure.
-  support: I design the failure path first, then test the guarantee. PayFlow and Settlement Lab are two systems built in public.
+  support: I design the failure path first, then test the guarantee. PayFlow and Settlement Lab are two open source (MIT) systems.
 # Home section labels (REQ-HOME-104) and their one-line introductions.
 sections:
   selected: Selected systems
-  selectedIntro: Original work, built in public.
+  selectedIntro: Original work, open source (MIT).
   experience: Experience
   experienceIntro: Central banking payments now; cloud and applied-AI backends before that.
   decisions: Engineering decisions
@@ -72,7 +72,7 @@ pages:
     title: Siddhesh Fulawade · Full stack Java engineer, payments
     description: >-
       Full stack Java engineer building payment software: Spring Boot, ISO 20022, Kafka and IBM MQ,
-      plus two systems built in public: PayFlow and Settlement Lab.
+      plus two open source (MIT) systems: PayFlow and Settlement Lab.
   experience:
     title: Experience · Siddhesh Fulawade
     heading: Experience

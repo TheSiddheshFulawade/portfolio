@@ -1324,3 +1324,26 @@ test('REQ-HOME-104 homeSummary is optional, kept when present, and must not be e
   );
   assert.match(joined(bad.errors), /homeSummary/);
 });
+
+// --- RD-09 O-31: which simulation a project shows is front matter, not a template switch on the id -----------------
+test('REQ-PROJ-101 a project names its simulation: saga or settlement; anything else fails', async () => {
+  const saga = withPayflow({ simulation: 'saga' });
+  const a = await buildContent({ contentDir: saga.dir });
+  saga.done();
+  assert.deepEqual(errsFor(a.errors, PF), []);
+  assert.equal(a.content.projects.find((x) => x.id === 'payflow').simulation, 'saga');
+
+  const bad = withPayflow({ simulation: 'chess' });
+  const b = await buildContent({ contentDir: bad.dir });
+  bad.done();
+  assert.match(joined(b.errors), /projects\/payflow\.md: \/simulation /);
+});
+
+test('REQ-PROJ-101 the real PayFlow and Settlement Lab projects carry their simulation', async () => {
+  const { content } = await buildContent({ contentDir: REAL });
+
+  assert.equal(content.projects.find((x) => x.id === 'payflow').simulation, 'saga');
+  assert.equal(content.projects.find((x) => x.id === 'settlement-lab').simulation, 'settlement');
+  for (const p of content.projects.filter((x) => !['payflow', 'settlement-lab'].includes(x.id)))
+    assert.equal(p.simulation, undefined);
+});

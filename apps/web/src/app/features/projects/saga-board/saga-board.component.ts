@@ -81,6 +81,8 @@ export class SagaBoardComponent {
   protected readonly labels = SCENARIO_LABELS;
 
   protected readonly scenario = signal<Scenario>('completes');
+  /** False in the prerendered page, true once it is live: a choice made before hydration would be lost. */
+  protected readonly hydrated = signal(false);
   protected readonly playing = signal(false);
   private readonly started = signal(false);
   private readonly finished = signal(false);
@@ -139,6 +141,7 @@ export class SagaBoardComponent {
   constructor() {
     // Browser only: nothing here runs during prerendering.
     afterNextRender(() => {
+      this.hydrated.set(true);
       const onVisibility = () => (this.document.hidden ? this.cancel() : this.schedule());
       this.document.addEventListener('visibilitychange', onVisibility);
       let observer: IntersectionObserver | undefined;

@@ -157,6 +157,8 @@ export interface Project extends Shared {
   repo?: string;
   /** Release state (REQ-ACC-005); an in-development project lists what is proven and planned. */
   phase?: ProjectPhase;
+  /** The browser simulation shown under this project on /projects. */
+  simulation?: ProjectSimulation;
   /** What merged tests prove. */
   proven?: string[];
   /** What is designed but not built or not proven yet. */
@@ -165,6 +167,7 @@ export interface Project extends Shared {
 }
 
 export type ProjectPhase = 'in-development' | 'released';
+export type ProjectSimulation = 'saga' | 'settlement';
 
 export interface Note extends Omit<Shared, 'order'> {
   /** Notes sort by date, newest first; order is not used. */
@@ -291,6 +294,8 @@ export interface LabContent {
     lead: string;
     notes: string[];
     chartCaption: string;
+    chartEmpty: string;
+    logEmpty: string;
     controls: {
       mode: string;
       fault: string;

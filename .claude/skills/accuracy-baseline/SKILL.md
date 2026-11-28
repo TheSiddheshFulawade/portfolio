@@ -49,17 +49,18 @@ A fix to a claim is re-audited; the author of a change never passes their own cl
 - **Reconciliation**: comparing two independent records and explaining every difference.
 - **RTGS**: real-time gross settlement: each payment settles individually, without netting. **NEFT**: half-hourly batches,
   24x7, deferred net settlement.
+- **OWNER_MISMATCH**: the reason of a PayFlow `FundsRejected` when the requester does not own the payer wallet. It is checked after the unknown-wallet check and before status and funds (`WalletCommandHandler` l.102-107 at payflow 5f371dd); no money is held, the hold row is stored `REJECTED` so a re-sent or redelivered reserve gets the same answer, and the payment ends `REJECTED`.
 - **Exactly once**: say what it applies to. Delivery is at least once; the _effect_ happens once, through idempotency.
 
 ## Traps already found (check them every time)
 
-1. PayFlow's sweeper (specified, PF-06) re-sends a command under a **new message id**, as the next attempt. The inbox stops a redelivery (same
-   id); the hold row stops a re-sent command (new id), and risk-service's decision row does the same. Replies count only for the saga's current attempt.
+1. PayFlow's sweeper (merged in PF-06) re-sends a command under a **new message id**, as the next attempt. The inbox stops a redelivery (same
+   id); the hold row stops a re-sent command (new id), and risk-service's decision row does the same. Replies count only for the saga's current attempt. Exception: while a payment is RELEASING, the attempt is not checked: the wallet’s FundsReleased or FundsCaptured counts whatever attempt it answers (a release or a late capture), because it states a final state of the hold row (RELEASED, REJECTED or CAPTURED, which never changes) and an old answer is as true as a new one; every other reply, in every state, still counts only for the current step and attempt (`SagaStateMachine.on`, `Payment.stepAttempts` and `PaymentSweeperTest` at payflow 5f371dd; SPEC §4 gives the step rule and RELEASING → COMPLETED).
 2. A duplicate command makes the wallet re-send its **stored reply with the same message id**; the orchestrator's inbox drops it.
 3. A redelivery needs a cause. For a duplicate the inbox drops: the offset was not committed after the database commit (crash
    or rebalance), or a relay crashed after the ack and before `sent_at`. A failed handler is also redelivered (9 retries,
    500 ms apart), but nothing was committed, so it is not a duplicate.
-4. PayFlow's `REVERSED` (named REFUNDED before 8840834; specified, PF-06) means any hold was released (also by a release tombstone, when nothing was held): in card terms an authorisation reversal. Explain it wherever it appears.
+4. PayFlow's `REVERSED` (named REFUNDED before 8840834; merged in PF-06) means any hold was released (also by a release tombstone, when nothing was held): in card terms an authorisation reversal. Explain it wherever it appears.
 5. Retry sits **inside** the circuit breaker in Settlement Lab: the breaker counts the outcome after retries.
 6. Ordered locking against CAS is **2.9× to 4.6×** in throughput (172,734 / 59,859 = 2.886).
    One run, 4 cores, JDK 21.0.13: say so next to the numbers.
@@ -79,7 +80,7 @@ A fix to a claim is re-audited; the author of a change never passes their own cl
     outgoing message commit together: never show them one after another.
 18. Settlement Lab's in-memory engine publishes directly and its outbox holds only failed publishes; `ledger-postgres` writes
     every posting to a transactional outbox.
-19. Neither repo has a licence: say "public" or "built in public", not "open source".
+19. Settlement Lab is open source (MIT): LICENSE on main since 8d12ba4, first release with it v1.0.1 (tag commit b285466); v1.0.0 (addb86d) has no licence, so never call that release open source. PayFlow is MIT since 506689a.
 
 ## Simulations
 

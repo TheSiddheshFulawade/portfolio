@@ -7,7 +7,11 @@
   <div class="bar">
     <div class="control">
       <label for="lab-mode">{{ copy.controls.mode }}</label>
-      <select id="lab-mode" (change)="choose('mode', $any($event.target).value)">
+      <select
+        id="lab-mode"
+        [disabled]="!hydrated()"
+        (change)="choose('mode', $any($event.target).value)"
+      >
         @for (m of modes; track m) {
           <option [value]="m" [selected]="m === mode()">{{ copy.controls.modes[m] }}</option>
         }
@@ -15,7 +19,11 @@
     </div>
     <div class="control">
       <label for="lab-fault">{{ copy.controls.fault }}</label>
-      <select id="lab-fault" (change)="choose('fault', $any($event.target).value)">
+      <select
+        id="lab-fault"
+        [disabled]="!hydrated()"
+        (change)="choose('fault', $any($event.target).value)"
+      >
         @for (f of faults; track f) {
           <option [value]="f" [selected]="f === fault()">{{ copy.controls.faults[f] }}</option>
         }
@@ -24,6 +32,7 @@
     <button
       type="button"
       class="btn solid run"
+      [disabled]="!hydrated()"
       [attr.aria-disabled]="playing() ? 'true' : null"
       (click)="run()"
     >
@@ -74,7 +83,12 @@
 
       <div class="part chart-part">
         <p class="visually-hidden">{{ copy.chartCaption }}</p>
-        <canvas #chart class="chart" aria-hidden="true"></canvas>
+        <div class="rest-box">
+          <canvas #chart class="chart" aria-hidden="true"></canvas>
+          @if (!started()) {
+            <p class="placeholder">{{ copy.chartEmpty }}</p>
+          }
+        </div>
         <ul class="legend" aria-hidden="true">
           <li>
             <svg viewBox="0 0 16 8"><path class="k-line" d="M0 6h5V2h6v4h5" /></svg>
@@ -177,7 +191,8 @@
                   }
                 }
               </svg>
-              <code>{{ r.name }}</code>
+              <!-- prettier-ignore -->
+              <code>@for (part of r.parts; track $index) {{{ part }}@if (!$last) {_<wbr />}}</code>
               <span class="verdict">{{ r.word }}</span>
             </li>
           }
@@ -200,11 +215,16 @@
 
   <section class="part log-part" aria-labelledby="board-log">
     <h3 id="board-log">{{ copy.log.heading }}</h3>
-    <ol #log class="log" role="log" tabindex="0" aria-labelledby="board-log">
-      @for (line of lines(); track line.i) {
-        <li [class]="'l-' + line.kind">{{ line.text }}</li>
+    <div class="rest-box">
+      @if (!started()) {
+        <p class="placeholder">{{ copy.logEmpty }}</p>
       }
-    </ol>
+      <ol #log class="log" role="log" tabindex="0" aria-labelledby="board-log">
+        @for (line of lines(); track line.i) {
+          <li [class]="'l-' + line.kind">{{ line.text }}</li>
+        }
+      </ol>
+    </div>
   </section>
 
   <div class="notes">

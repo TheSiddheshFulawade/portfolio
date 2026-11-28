@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -5,6 +6,7 @@ import { filter, map } from 'rxjs';
 import { RouteFocus } from './core/a11y/route-focus';
 import { ContentService } from './core/content/content.service';
 import { SiteFooterComponent } from './core/layout/site-footer.component';
+import { closingForPath } from './core/layout/closing-route';
 import { SiteHeaderComponent } from './core/layout/site-header.component';
 import { ContactSectionComponent } from './shared/ui/contact-section.component';
 
@@ -21,6 +23,7 @@ import { ContactSectionComponent } from './shared/ui/contact-section.component';
 export class AppComponent {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   protected readonly ui = inject(ContentService).site.ui;
 
   /** Routes set `data.closing = false` when they already end the page their own way. */
@@ -29,7 +32,7 @@ export class AppComponent {
       filter((e) => e instanceof NavigationEnd),
       map(() => this.showsClosing()),
     ),
-    { initialValue: this.showsClosing() },
+    { initialValue: closingForPath(this.router.config, this.location.path()) },
   );
 
   constructor() {

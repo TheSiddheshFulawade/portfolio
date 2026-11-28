@@ -82,6 +82,13 @@ describe('REQ-PROJ-101 REQ-PROJ-102 /projects composition with PayFlow', () => {
     expect(screen.getByRole('link', { name: /PayFlow/ }).getAttribute('href')).toBe(
       '/projects/payflow',
     );
-    expect(template()).not.toMatch(/167d172|8566bf4|REVERSED/);
+    expect(template()).not.toMatch(/5f371dd|8566bf4|REVERSED/);
+  });
+
+  it('RD-09 O-31 the template picks the simulation from front matter, not from a project id', () => {
+    const html = template();
+
+    expect(html).toContain('@switch (project.simulation)');
+    expect(html).not.toMatch(/@switch \(project\.id\)|@case \('(payflow|settlement-lab)'\)/);
   });
 });

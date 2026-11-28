@@ -8,13 +8,15 @@ board:
   label: Simplified model
   lead: Run the model, choose how the ledger synchronises and what fails, and watch six invariants decide the result. Nothing runs on a server.
   notes:
-    - A simplified model of settlement-lab at release v1.0.0 (addb86d; SPEC.md sections 4.3 to 4.5). Accounts, transfers, queue size and waits are scaled down; retry and circuit-breaker limits and the six invariants are the repository's.
+    - A simplified model of settlement-lab at release v1.0.1 (b285466; SPEC.md sections 4.3 to 4.5). Accounts, transfers, queue size and waits are scaled down; retry and circuit-breaker limits and the six invariants are the repository's.
     - Unsynchronised mode removes only the ledger's locking. The idempotency store still claims each id before the queue, so no transfer posts twice; updates are lost instead, and funds are checked against balances that may be stale. This mode and unordered locking exist only in this browser model, not in the repository.
     - When the queue is full, a client here waits for room. The engine would wait 100 ms, answer QUEUE_FULL and free the id; in the measured runs, 64 closed-loop clients cannot fill its queue of 1,024.
     - "Here the three attempts run within one tick. The repository waits between them: about 50 ms, then about 100 ms, each spread by up to 50 % jitter."
     - "The workload is smaller and tighter: 40 accounts, 45 % of transfers among 12 hot accounts, opening balances of 250, amounts of 1 to 100 and about 5 % resends. About 10 % of transfers are rejected for insufficient funds here; in the repository's measured runs about 0.8 % of submissions are rejected, all for insufficient funds, since that workload sends only valid transfers and never fills the queue."
     - 'Worker timing is invented: a lock takes one tick and the work 1 to 3 ticks. Ticks are model time, not a measurement, and say nothing about measured throughput.'
   chartCaption: 'Outbox depth over model ticks, with the breaker state as a band below. The figures above give the current outbox depth and breaker state, and the step log keeps every breaker change; it keeps only the latest outbox events.'
+  chartEmpty: Run the model to see the outbox depth.
+  logEmpty: The step log fills when you run the model.
   controls:
     mode: Ledger mode
     fault: Fault
