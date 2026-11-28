@@ -26,7 +26,7 @@ import { OutboxChart, type ChartSeries } from './outbox-chart';
 //   - the loop stops when the document is hidden, when the board is off screen (IntersectionObserver) and when settled.
 
 const S1 =
-  "A simplified model of settlement-lab at release v1.0.0 (addb86d; SPEC.md sections 4.3 to 4.5). Accounts, transfers, queue size and waits are scaled down; retry and circuit-breaker limits and the six invariants are the repository's.";
+  "A simplified model of settlement-lab at release v1.0.1 (b285466; SPEC.md sections 4.3 to 4.5). Accounts, transfers, queue size and waits are scaled down; retry and circuit-breaker limits and the six invariants are the repository's.";
 const S2 =
   "Unsynchronised mode removes only the ledger's locking. The idempotency store still claims each id before the queue, so no transfer posts twice; updates are lost instead, and funds are checked against balances that may be stale. This mode and unordered locking exist only in this browser model, not in the repository.";
 const S3 =

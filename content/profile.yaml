@@ -17,7 +17,7 @@ bio:
   - >-
     What I care about most is correctness under concurrency and failure: a transfer should take
     effect once, money should not be created or lost, and failures should be visible rather than
-    silent. Settlement Lab and PayFlow, my public projects, are where I test those ideas, with
+    silent. Settlement Lab and PayFlow, my open source (MIT) projects, are where I test those ideas, with
     property-based and stress tests.
   - >-
     Before payments, I built backends for a Finland-based news startup (Azure Functions, vector

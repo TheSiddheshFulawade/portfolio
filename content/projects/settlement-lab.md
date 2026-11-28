@@ -6,7 +6,7 @@ order: 20
 updated: 2026-11-27
 title: Settlement Lab
 tagline: A transfer engine tested to conserve money under concurrency, duplicates and downstream faults.
-status: "Engine measured, API built and tested but not deployed: run it locally from release v1.0.0"
+status: "Engine measured, API built and tested but not deployed: run it locally from release v1.0.1 (open source, MIT)"
 stack:
   [
     Java 21,
@@ -22,7 +22,7 @@ repo: https://github.com/TheSiddheshFulawade/settlement-lab
 simulation: settlement
 ---
 
-> Original work, built in public. It uses no employer design, naming, code or data.
+> Original work, open source (MIT), runs locally, not hosted. It uses no employer design, naming, code or data.
 
 ## The problem
 
@@ -82,7 +82,7 @@ JDK 25 run are still to do.
 
 ## Status
 
-On `main` at commit addb86d (release v1.0.0): the engine and its runner, an HTTP API (submit, balances, metrics, an
+Release v1.0.1 (tag commit b285466; open source under the MIT licence): the engine and its runner, an HTTP API (submit, balances, metrics, an
 event stream, and runs with a report), and a PostgreSQL ledger module with pessimistic and optimistic modes and a
 transactional outbox. The API runs on the in-memory ledgers; the PostgreSQL module is tested in CI but not wired into
 the API. The measured results above are from the in-memory engine, and there are no database results yet.
@@ -90,4 +90,4 @@ the API. The measured results above are from the in-memory engine, and there are
 The API is not deployed. I dropped hosting on 2026-11-26, so nothing on this site calls a server or runs the real
 engine, and any browser simulation on this site is a simplified model, not the repository. To run the API on your
 own machine, follow "Run it locally" in the README of
-[release v1.0.0](https://github.com/TheSiddheshFulawade/settlement-lab/releases/tag/v1.0.0).
+[release v1.0.1](https://github.com/TheSiddheshFulawade/settlement-lab/releases/tag/v1.0.1).
