@@ -78,6 +78,14 @@ export class HomePageComponent {
       .filter((l): l is DecisionLink => l !== undefined),
   }));
 
+  /** True while the user has paused the technology strip (REQ-HOME-102). */
+  protected readonly paused = signal(false);
+  /**
+   * Reduced motion, known only in the browser. The server render assumes motion is allowed; the stylesheet already
+   * shows static rows under the media query, so hydration changes no layout.
+   */
+  protected readonly reduced = signal(false);
+
   protected readonly groups = resolveSkills(this.content.skills, this.content);
 
   /** The headline's cycling phrase. It starts on the last phrase, which is the prerendered text. */
@@ -95,7 +103,9 @@ export class HomePageComponent {
 
     // Once, within 5 s, and only with motion allowed; reduced motion keeps the final sentence (REQ-MOT-102).
     afterNextRender(() => {
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+      this.reduced.set(reduce);
+      if (reduce) return;
       const { phrases } = this.hero;
       const el = this.phraseRef().nativeElement;
       const timers: ReturnType<typeof setTimeout>[] = [];

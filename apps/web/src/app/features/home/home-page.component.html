@@ -47,12 +47,31 @@
   }
 </section>
 
-<div class="strip">
-  <ul data-testid="tech-strip" [attr.aria-label]="ui['technologies']">
-    @for (tech of technologies; track tech) {
-      <li>{{ tech }}</li>
+<div class="strip" data-testid="tech-strip-region">
+  @if (!reduced()) {
+    <button
+      type="button"
+      class="pause"
+      [attr.aria-pressed]="paused() ? 'true' : 'false'"
+      (click)="paused.set(!paused())"
+    >
+      {{ ui['pause'] }}
+    </button>
+  }
+  <div class="track" data-testid="tech-track" [class.moving]="!reduced()" [class.paused]="paused()">
+    <ul data-testid="tech-strip" [attr.aria-label]="ui['technologies']">
+      @for (tech of technologies; track tech) {
+        <li>{{ tech }}</li>
+      }
+    </ul>
+    @if (!reduced()) {
+      <ul data-testid="tech-strip-copy" aria-hidden="true">
+        @for (tech of technologies; track tech) {
+          <li>{{ tech }}</li>
+        }
+      </ul>
     }
-  </ul>
+  </div>
 </div>
 
 <sf-invariant-field />

@@ -104,27 +104,67 @@
   }
 }
 
-// Technology strip (REQ-HOME-102): wrapped rows at rest, with reduced motion and without scroll timelines. Where
-// scroll timelines exist it is one line that slides only as the page scrolls: at the top of the page it rests at
-// the start, and it has moved half a viewport width once the page has scrolled one viewport height.
+// Technology strip (REQ-HOME-102): one line that drifts right to left, 55 s per loop, by CSS on the document timeline
+// (transform only). The track holds the list and an aria-hidden copy, so moving it by half its width loops
+// seamlessly: each list ends with the same space that separates its items. The Pause button sits outside the track.
+// Hover and focus within pause it. With reduced motion there is no copy and no movement: the items wrap into rows.
 .strip {
+  position: relative;
   overflow: hidden;
   border-block: 1px solid var(--line);
   background: var(--panel);
 
+  .pause {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    inset-inline-end: var(--gutter);
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--control);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transform: translateY(-50%);
+
+    &[aria-pressed='true'] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    margin-inline-start: max(var(--gutter), calc((100vw - var(--layout-max)) / 2));
+  }
+
+  .track.moving {
+    animation: strip-loop 55s linear infinite;
+  }
+
+  &:hover .track,
+  &:focus-within .track,
+  .track.paused {
+    animation-play-state: paused;
+  }
+
   ul {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 2rem;
-    max-width: var(--layout-max);
-    margin: 0 auto;
-    padding: 1.05rem var(--gutter);
+    flex: none;
+    gap: 3rem;
+    margin: 0;
+    padding: 1.05rem 3rem 1.05rem 0;
     list-style: none;
   }
 
   li {
     color: var(--dim);
     font-size: 1rem;
+    line-height: 1.5;
     white-space: nowrap;
   }
 
@@ -140,25 +180,36 @@
   }
 }
 
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .strip ul {
-      flex-wrap: nowrap;
-      gap: 0 3rem;
-      width: max-content;
-      max-width: none;
-      margin: 0;
-      padding-inline: max(var(--gutter), calc((100vw - 1200px) / 2));
-      animation: strip-slide linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
+@keyframes strip-loop {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
 
-@keyframes strip-slide {
-  to {
-    transform: translateX(-50vw);
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    .pause,
+    ul[aria-hidden='true'] {
+      display: none;
+    }
+
+    .track,
+    .track.moving {
+      width: auto;
+      max-width: var(--layout-max);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+      animation: none;
+    }
+
+    ul {
+      flex-wrap: wrap;
+      gap: 0.4rem 2rem;
+      padding: 1.05rem 0;
+    }
   }
 }
 
