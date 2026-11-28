@@ -106,8 +106,8 @@ batch and the injected outage or pause. It is not a recovery time or a latency.
 | C5       | every request sent 3 times at once with the same `Idempotency-Key`, plus C1's kill |  116 s |          49 s |
 
 One run of each scenario on each machine; not a benchmark. Laptop: AMD Ryzen 7 5800H, 15.4 GB RAM, Windows 11, Docker Desktop 28.1.1,
-2026-11-28. Runner: the `system` job on GitHub's `ubuntu-24.04`, JDK 25, run 46152086282 on commit 9698c6d, 2026-11-28
-(the code under test is unchanged at 4c381fe, whose own run 46175435332 printed the same times). The laptop's C5 took
+2026-11-28. Runner: the `system` job on GitHub's `ubuntu-24.04`, JDK 25, the CI run on commit 9698c6d, 2026-11-28
+(the code under test is unchanged at 4c381fe, whose own CI run printed the same times). The laptop's C5 took
 longer than the runner's and the cause was not investigated.
 
 **Reconciliation (Spring Batch).** 10,000 payments took 2.4 s and 100,000 took 19.3 s of job time, and every pair
