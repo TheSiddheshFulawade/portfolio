@@ -122,7 +122,7 @@ One branch and PR per task (ADR-0005). RD-03 and RD-04 can run in parallel; so c
       effect and outgoing message in one step; RECEIVED never alone; outbox falls only after the ack; a redelivered command
       adds an outbox row with the stored reply's message id and no inbox row; a redelivered reply adds neither; each COMPLETED has exactly
       one capture (one payer debit, one payee credit); REVERSED and REJECTED move no money between wallets; no negative balance, held = 0 at a terminal state. Repin payflow first.
-- [ ] RD-09 [review] Both auditors on every page and simulation (PASS), `ui-reviewer`, `security-auditor`, `perf-auditor`; claim register complete.
+- [x] RD-09 [review] Both auditors on every page and simulation (PASS), `ui-reviewer`, `security-auditor`, `perf-auditor`; claim register complete.
 - [x] RD-HOME-102a [web] Continuous technology strip (amended REQ-HOME-102, approved by the user 2026-11-28; branch fix/continuous-strip, merged
       before RD-10). Tests first: the list is in the prerendered HTML once for screen readers; the loop copy is aria-hidden; the Pause button
       toggles aria-pressed and stops the motion; with reduced motion no animation and no duplicate; CLS 0 from the strip. CSS keyframes only,
