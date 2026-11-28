@@ -413,13 +413,16 @@ for (const route of allPaths) {
 
     await page.waitForTimeout(5000);
 
-    // Time-based animations only: a scroll-driven one (the Home technology strip, REQ-HOME-102) is listed too,
-    // but it moves only while the page scrolls.
+    // Time-based animations only, except the Home technology strip's continuous loop (REQ-HOME-102), which has a Pause button.
     expect(
       await page.evaluate(() =>
         document
           .getAnimations()
           .filter((a) => a.timeline === document.timeline)
+          .filter(
+            (a) =>
+              !(a.effect as KeyframeEffect | null)?.target?.closest?.('[data-testid="tech-track"]'),
+          )
           .map((a) => `${a.constructor.name} ${(a as CSSAnimation).animationName ?? ''}`),
       ),
     ).toEqual([]);
@@ -692,4 +695,226 @@ test('REQ-EXP-101 an About evidence link lands on the role with its heading belo
       return h && b ? h.y >= b.y + b.height - 1 && h.y < 800 : false;
     })
     .toBe(true);
+});
+
+// --- Home technology strip (spec 005 RD-HOME-102a, amended REQ-HOME-102) -----------------------
+// Assumed markup: [data-testid="tech-strip-region"] (.strip) holds the Pause button and, as siblings, [data-testid="tech-track"], which holds ul[data-testid="tech-strip"] and the aria-hidden copy
+// ul[data-testid="tech-strip-copy"]; a button named /pause/i toggles aria-pressed; the track animates with CSS.
+const trackAnimation = (page: Page) =>
+  page.getByTestId('tech-track').evaluate((el) => {
+    const a = el.getAnimations().find((x) => (x as CSSAnimation).animationName !== undefined);
+    const cs = getComputedStyle(el);
+    return {
+      name: a ? (a as CSSAnimation).animationName : cs.animationName,
+      seconds: parseFloat(cs.animationDuration),
+      state: cs.animationPlayState,
+      iterations: cs.animationIterationCount,
+      timeline: a ? a.timeline === document.timeline : false,
+    };
+  });
+
+test('REQ-HOME-102 the prerendered HTML lists each technology once outside aria-hidden, plus an aria-hidden loop copy', async ({
+  request,
+}) => {
+  const html = await (await request.get('/')).text();
+  const strip = /<ul[^>]*data-testid="tech-strip"[^>]*>[\s\S]*?<\/ul>/.exec(html)?.[0] ?? '';
+  const items = [...strip.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1].trim());
+  const copy = /<ul[^>]*data-testid="tech-strip-copy"[^>]*>[\s\S]*?<\/ul>/.exec(html)?.[0] ?? '';
+
+  expect(items.length).toBeGreaterThan(5);
+  expect(new Set(items).size).toBe(items.length);
+  expect(strip).not.toContain('aria-hidden');
+  expect(copy).toContain('aria-hidden="true"');
+  expect([...copy.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1].trim())).toEqual(items);
+});
+
+test('REQ-HOME-102 the track runs a calm continuous time-based CSS animation, 50 to 60 s per loop, right to left', async ({
+  page,
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  // The strip stops while off screen (REQ-MOT-103), so bring it into view first.
+  await page.getByTestId('tech-track').scrollIntoViewIfNeeded();
+  // The IntersectionObserver reports the strip in view asynchronously: wait for it to resume.
+  await expect.poll(async () => (await trackAnimation(page)).state).toBe('running');
+  const a = await trackAnimation(page);
+
+  expect(a.name).not.toBe('none');
+  expect(a.timeline, 'driven by the document timeline, not scroll').toBe(true);
+  expect(a.iterations).toBe('infinite');
+  expect(a.seconds).toBeGreaterThanOrEqual(50);
+  expect(a.seconds).toBeLessThanOrEqual(60);
+  expect(a.state).toBe('running');
+
+  const x = () => page.getByTestId('tech-track').evaluate((el) => el.getBoundingClientRect().x);
+  const x0 = await x();
+  await page.waitForTimeout(1500);
+  expect(await x()).toBeLessThan(x0 - 5);
+});
+
+test('REQ-HOME-102 the Pause button pauses the motion, sets aria-pressed, and pressing again resumes it', async ({
+  page,
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const button = page.getByRole('button', { name: /pause/i });
+  const track = page.getByTestId('tech-track');
+  await expect(button).toBeVisible();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+
+  await button.click();
+  await page.mouse.move(0, 0);
+  await page.locator('h1').evaluate((h) => (h as HTMLElement).blur());
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect((await trackAnimation(page)).state).toBe('paused');
+  const x1 = await track.evaluate((el) => el.getBoundingClientRect().x);
+  await page.waitForTimeout(600);
+  expect(await track.evaluate((el) => el.getBoundingClientRect().x)).toBe(x1);
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('REQ-HOME-102 WCAG 2.2.2 pressing Play restarts the strip with the pointer over it and focus kept on the button', async ({
+  page,
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const button = page.getByRole('button', { name: /pause/i });
+  const track = page.getByTestId('tech-track');
+  await track.scrollIntoViewIfNeeded();
+  const x = () => track.evaluate((el) => el.getBoundingClientRect().x);
+
+  // Mouse: click Pause, click Play; the pointer stays over the button, inside the strip.
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  const m0 = await x();
+  await page.waitForTimeout(800);
+  expect((await trackAnimation(page)).state).toBe('running');
+  expect(await x()).toBeLessThan(m0 - 3);
+
+  // Keyboard: focus stays on the button.
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Space');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  const k0 = await x();
+  await page.waitForTimeout(800);
+  expect((await trackAnimation(page)).state).toBe('running');
+  expect(await x()).toBeLessThan(k0 - 3);
+});
+
+test('REQ-HOME-102 items never pass under the Pause button', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const track = page.getByTestId('tech-track');
+  await track.scrollIntoViewIfNeeded();
+  const overlap = await page.evaluate(() => {
+    const b = document
+      .querySelector('[data-testid="tech-strip-region"] button')!
+      .getBoundingClientRect();
+    const lane = document
+      .querySelector('[data-testid="tech-track"]')!
+      .parentElement!.getBoundingClientRect();
+    return { buttonLeft: b.left, laneRight: lane.right, height: b.height };
+  });
+
+  expect(overlap.laneRight).toBeLessThanOrEqual(overlap.buttonLeft);
+  expect(overlap.height).toBeGreaterThanOrEqual(44);
+});
+
+test('REQ-HOME-102 the Pause button stays put while the track moves (it is not inside the track)', async ({
+  page,
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.mouse.move(0, 0);
+  const button = page.getByRole('button', { name: /pause/i });
+  const box = () =>
+    button.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [r.x, r.y, r.width, r.height];
+    });
+  const b0 = await box();
+  await page.waitForTimeout(1500);
+
+  expect(await box()).toEqual(b0);
+  expect(await button.evaluate((el) => !!el.closest('[data-testid="tech-track"]'))).toBe(false);
+  expect(
+    await page
+      .getByTestId('tech-strip-region')
+      .evaluate((el) => !!el.querySelector('[data-testid="tech-track"]')),
+  ).toBe(true);
+});
+
+test('REQ-HOME-102 hover over the strip region and keyboard focus on the button (region :focus-within) pause the motion', async ({
+  page,
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.getByTestId('tech-track').scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  // The IntersectionObserver reports the strip in view asynchronously: wait for it to resume.
+  await expect.poll(async () => (await trackAnimation(page)).state).toBe('running');
+
+  // The list moves, so Playwright's stability wait would never settle: force the hover.
+  await page.getByTestId('tech-strip').hover({ force: true });
+  expect((await trackAnimation(page)).state).toBe('paused');
+  await page.mouse.move(0, 0);
+  expect((await trackAnimation(page)).state).toBe('running');
+
+  await page.getByRole('button', { name: /pause/i }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement?.matches('button'))).toBe(true);
+  expect((await trackAnimation(page)).state).toBe('paused');
+});
+
+test('REQ-HOME-102 REQ-MOT-102 with reduced motion the strip is static wrapped rows, no copy, no sideways scroll at 360 px', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+
+  expect(await page.getByTestId('tech-strip-copy').count()).toBe(0);
+  expect((await trackAnimation(page)).name).toBe('none');
+  expect(
+    await page
+      .getByTestId('tech-track')
+      .evaluate((el) => el.getAnimations({ subtree: true }).length),
+  ).toBe(0);
+  const layout = await page.evaluate(() => {
+    const lis = [...document.querySelectorAll('[data-testid="tech-strip"] li')];
+    const tops = new Set(lis.map((li) => Math.round(li.getBoundingClientRect().top)));
+    return {
+      rows: tops.size,
+      right: Math.max(...lis.map((li) => li.getBoundingClientRect().right)),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+  expect(layout.rows).toBeGreaterThan(1);
+  expect(layout.right).toBeLessThanOrEqual(360);
+  expect(layout.overflow).toBe(0);
+});
+
+test('REQ-HOME-102 the moving strip causes no layout shift', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { stripShift: number };
+    w.stripShift = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as {
+        value: number;
+        sources?: { node?: Node }[];
+      }[]) {
+        const hit = e.sources?.some((s) =>
+          (s.node as Element | undefined)?.closest?.('[data-testid="tech-track"], .strip'),
+        );
+        if (hit) w.stripShift += e.value;
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(4000);
+
+  expect(await page.evaluate(() => (window as unknown as { stripShift: number }).stripShift)).toBe(
+    0,
+  );
 });

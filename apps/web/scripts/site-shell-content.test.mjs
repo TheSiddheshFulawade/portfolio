@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildContent } from './build-content.mjs';
 
@@ -117,7 +117,7 @@ test('REQ-UI-104 the 404 copy is a plain message with a way home and no financia
   );
 });
 
-test('REQ-MOT-101 no stylesheet under src/ declares an infinite animation', () => {
+test('REQ-MOT-101 no stylesheet under src/ declares an infinite animation, except the Home technology strip loop', () => {
   const files = [];
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
@@ -128,7 +128,17 @@ test('REQ-MOT-101 no stylesheet under src/ declares an infinite animation', () =
   };
   walk(resolve(HERE, '../src'));
 
-  const offenders = files.filter((f) => /\binfinite\b/.test(readFileSync(f, 'utf8')));
+  // The only allowed loop (REQ-HOME-102): the `animation` declaration of `.track.moving` in the Home stylesheet,
+  // which runs the `strip-loop` keyframes. Any other file or rule with `infinite` still fails.
+  const STRIP =
+    /\.track\.moving\s*\{[^}]*animation:\s*strip-loop\s[^;}]*\binfinite\b[^;}]*;[^}]*\}/g;
+  const offenders = files.filter((f) => {
+    let css = readFileSync(f, 'utf8');
+    if (f.split(sep).join('/').endsWith('features/home/home-page.component.scss')) {
+      css = css.replace(STRIP, '');
+    }
+    return /\binfinite\b/.test(css);
+  });
 
   assert.ok(files.length > 5);
   assert.deepEqual(offenders, []);
