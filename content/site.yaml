@@ -7,7 +7,7 @@ url: https://siddheshfulawade.com
 locale: en
 # Home headline (REQ-HOME-101): `lead` + the last phrase is the complete sentence in the prerendered HTML.
 # The headline may cycle once through `phrases` and must end on the last one within 5 s; screen readers
-# get `srSentence`. "Designed to": PayFlow's chaos tests are not built yet, so no absolute claim.
+# get `srSentence`. "Designed to": PayFlow's chaos runs are one run each and checked by tests, not formally proven, so no absolute claim.
 hero:
   lead: I build payment systems designed to stay correct under
   phrases:
@@ -80,7 +80,7 @@ pages:
   projects:
     title: Projects · Siddhesh Fulawade
     heading: Projects
-    description: PayFlow, a payment saga in development, and Settlement Lab, a transfer engine with measured results, plus earlier work.
+    description: PayFlow, a payment saga released as v1.0.0, and Settlement Lab, a transfer engine with measured results, plus earlier work.
   notes:
     title: Notes · Siddhesh Fulawade
     description: Short technical notes on payments, concurrency and the engineering behind this site.

@@ -184,8 +184,12 @@ const LEGAL: Record<string, string[]> = {
 const TERMINAL = ['COMPLETED', 'REVERSED', 'REJECTED'];
 
 describe('PayFlow saga model: contract and labels', () => {
-  it('REQ-PROJ-102 REQ-ACC-005 every scenario carries one of the three labels', () => {
-    const allowed = ['merged, tested per service', 'partly merged', 'specified, not built yet'];
+  it('REQ-PROJ-102 REQ-ACC-005 every scenario carries one of the three labels (checked by tests, with C1 or C2)', () => {
+    const allowed = [
+      'checked by tests',
+      'checked by tests, including chaos run C1',
+      'checked by tests, including chaos run C2',
+    ];
 
     expect(Object.keys(SCENARIO_LABELS).sort()).toEqual([...SCENARIOS].sort());
     for (const s of SCENARIOS) {

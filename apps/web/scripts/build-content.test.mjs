@@ -684,15 +684,16 @@ test('REQ-ACC-005 a released project needs no planned list, and an unknown phase
   assert.match(joined(b.errors), /projects\/payflow\.md: \/phase /);
 });
 
-test('REQ-PROJ-101 the real PayFlow project is published, featured and in development with proven and planned lists', async () => {
+test('REQ-PROJ-101 the real PayFlow project is published, featured and released (v1.0.0) with a proven list', async () => {
   const { content, errors } = await buildContent({ contentDir: REAL });
 
   assert.deepEqual(errsFor(errors, PF), []);
   const p = content.projects.find((x) => x.id === 'payflow');
   assert.ok(p, 'payflow project missing');
-  assert.equal(p.phase, 'in-development');
+  // Released as v1.0.0 at 4c381fe (spec 005 section 6.3: "In development" applied only before v1.0.0).
+  assert.equal(p.phase, 'released');
   assert.ok(p.featured);
-  assert.ok(p.proven.length >= 1 && p.planned.length >= 1);
+  assert.ok(p.proven.length >= 1);
 });
 
 // --- measured results (REQ-PROJ-104, REQ-ACC-004) -------------------------------------------
