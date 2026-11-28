@@ -54,7 +54,7 @@ A fix to a claim is re-audited; the author of a change never passes their own cl
 ## Traps already found (check them every time)
 
 1. PayFlow's sweeper (specified, PF-06) re-sends a command under a **new message id**, as the next attempt. The inbox stops a redelivery (same
-   id); the hold row stops a re-sent command (new id), and risk-service's decision row does the same. Replies count only for the saga's current attempt.
+   id); the hold row stops a re-sent command (new id), and risk-service's decision row does the same. Replies count only for the saga's current attempt. Exception: while a payment is RELEASING, the attempt is not checked: the wallet’s FundsReleased or FundsCaptured counts whatever attempt it answers (a release or a late capture), because it states a final state of the hold row (RELEASED, REJECTED or CAPTURED, which never changes) and an old answer is as true as a new one; every other reply, in every state, still counts only for the current step and attempt (`SagaStateMachine.on`, `Payment.stepAttempts` and `PaymentSweeperTest` at payflow 5f371dd; SPEC §4 gives the step rule and RELEASING → COMPLETED).
 2. A duplicate command makes the wallet re-send its **stored reply with the same message id**; the orchestrator's inbox drops it.
 3. A redelivery needs a cause. For a duplicate the inbox drops: the offset was not committed after the database commit (crash
    or rebalance), or a relay crashed after the ack and before `sent_at`. A failed handler is also redelivered (9 retries,
