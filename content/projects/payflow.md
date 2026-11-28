@@ -72,17 +72,17 @@ never `REVERSED`.
 
 ## What is checked
 
-After every system and chaos run, six invariants are checked over the run's payments and wallets:
+After every chaos run and every end-to-end system test, six invariants are checked over the run's payments and wallets:
 
 1. Money is conserved: available plus held equals what was seeded.
 2. Nothing stays held.
-3. Every payment ends in a final state.
-4. A completed payment has exactly one capture (one debit of the payer's held balance, one credit of the payee's available balance).
+3. Every payment ends in a terminal state.
+4. A completed payment has exactly one capture: one debit of the payer's held balance and one credit of the payee's available balance, each of the payment amount.
 5. A reversed or rejected payment moved no money.
 6. One payment is created per client and `Idempotency-Key`.
 
-The final states are `COMPLETED`, `REVERSED` (any hold returned before capture, nothing captured) and `REJECTED`
-(the wallet refused the hold, nothing held). These are checked by tests, not formally proven: passing tests show
+The terminal states are `COMPLETED`, `REVERSED` (any hold released before capture, so the amount is back in the
+payer's available balance; nothing captured) and `REJECTED` (the wallet refused the hold, nothing held). These are checked by tests, not formally proven: passing tests show
 that no violation was found in those runs.
 
 ## Results
@@ -90,10 +90,12 @@ that no violation was found in those runs.
 These are two committed sets of results from the [v1.0.0 release](https://github.com/TheSiddheshFulawade/payflow/releases/tag/v1.0.0),
 not the browser model above. Every figure is one run, on the machine named with it.
 
-**Chaos scenarios C1 to C5.** Each sends a batch of 40 payments from 10 payers (47 in C3) with a known mix of
-outcomes and injects its fault once 20 requests are accepted. Every payment must end within 3 minutes and all six
-invariants must hold. They held in every run below. Time runs from seeding the scenario's wallets to the invariant
-check and includes the injected outage or pause.
+**Chaos scenarios C1 to C5.** Each sends a batch of 40 payments from 10 payers (C3 adds 7 from an eleventh payer after
+the kill) with a known mix of outcomes and injects its fault once 20 requests are accepted. Every payment must end
+within 3 minutes after the last request is answered, and all six invariants must hold. They held in every run below.
+Each time is the whole scenario in whole seconds, rounded down: from the start of the test (just before its wallets
+are seeded) until every payment is final and the six invariants have passed, read every 2 s. It includes sending the
+batch and the injected outage or pause. It is not a recovery time or a latency.
 
 | Scenario | Fault                                                           | Laptop | GitHub runner |
 | -------- | --------------------------------------------------------------- | -----: | ------------: |
@@ -101,19 +103,22 @@ check and includes the injected outage or pause.
 | C2       | Kafka broker restarted                                          |   11 s |          10 s |
 | C3       | one risk-service instance killed, the other carries on          |   50 s |          50 s |
 | C4       | payment-service paused for 45 s, past every step deadline       |   51 s |          50 s |
-| C5       | every request sent 3 times, plus C1's kill                      |  116 s |          49 s |
+| C5       | every request sent 3 times at once with the same `Idempotency-Key`, plus C1's kill |  116 s |          49 s |
 
-One run of each scenario on each machine; not a benchmark. Laptop: AMD Ryzen 7 5800H, 15.4 GB RAM, Windows 11,
-2026-11-28. Runner: the `system` job on GitHub's `ubuntu-24.04`, JDK 25. The laptop's C5 took longer than the runner's
-and the cause was not investigated.
+One run of each scenario on each machine; not a benchmark. Laptop: AMD Ryzen 7 5800H, 15.4 GB RAM, Windows 11, Docker Desktop 28.1.1,
+2026-11-28. Runner: the `system` job on GitHub's `ubuntu-24.04`, JDK 25, run 46152086282 on commit 9698c6d, 2026-11-28
+(the code under test is unchanged at 4c381fe, whose own run 46175435332 printed the same times). The laptop's C5 took
+longer than the runner's and the cause was not investigated.
 
 **Reconciliation (Spring Batch).** 10,000 payments took 2.4 s and 100,000 took 19.3 s of job time, and every pair
-matched. The rows were seeded on a closed business date, not sent through the saga, as a consistent mix with no
-breaks. This measures speed, not break detection. One run each, on the laptop above (Ryzen 7 5800H, 15.4 GB).
+matched. The rows were seeded on a closed business date (two or more days old, UTC; the job reconciles only such
+dates), not sent through the saga, as a consistent mix with no breaks. This measures speed, not break detection. One
+run each on the laptop above, 2026-11-28: the job on the host with JDK 25.0.1, the services in containers, warm stack.
 
-**Demo.** `demo.ps1` on the laptop sends four payments and ended with 2 `COMPLETED`, 1 `REVERSED` and 1 `REJECTED`.
+**Demo.** `demo.ps1` on the laptop (2026-11-28, before a later fix to how the risk image is built) sends four payments and
+ended with 2 `COMPLETED`, 1 `REVERSED` and 1 `REJECTED`; `demo.sh` was only syntax-checked.
 
-## Not checked
+## Not checked, and known limits
 
 - C6, two payment-service instances running at once, was cut. The optimistic version guard is checked by integration
   tests in which two handlers race for one payment, not by two running instances.
@@ -121,6 +126,8 @@ breaks. This measures speed, not break detection. One run each, on the laptop ab
   both members restart, a payer may pass more than 5 in a window. Money rules and the daily total are in PostgreSQL
   and stay exact.
 - The chaos runs do not run reconciliation, and every result is one run on one laptop or one GitHub runner.
+- In the demo stack Kafka and Hazelcast are unauthenticated and plaintext on 127.0.0.1, inside the trust boundary; real
+  use needs SASL or mTLS and topic ACLs.
 
 ## Status
 
