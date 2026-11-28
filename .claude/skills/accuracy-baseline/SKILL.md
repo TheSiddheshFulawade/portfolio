@@ -80,7 +80,7 @@ A fix to a claim is re-audited; the author of a change never passes their own cl
     outgoing message commit together: never show them one after another.
 18. Settlement Lab's in-memory engine publishes directly and its outbox holds only failed publishes; `ledger-postgres` writes
     every posting to a transactional outbox.
-19. Settlement Lab is open source (MIT) from v1.0.1 (tag commit b285466); before that it was public with no licence. PayFlow is MIT since 506689a.
+19. Settlement Lab is open source (MIT): LICENSE on main since 8d12ba4, first release with it v1.0.1 (tag commit b285466); v1.0.0 (addb86d) has no licence, so never call that release open source. PayFlow is MIT since 506689a.
 
 ## Simulations
 
