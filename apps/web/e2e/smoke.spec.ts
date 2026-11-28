@@ -734,6 +734,8 @@ test('REQ-HOME-102 the track runs a calm continuous time-based CSS animation, 50
   await page.goto('/', { waitUntil: 'networkidle' });
   // The strip stops while off screen (REQ-MOT-103), so bring it into view first.
   await page.getByTestId('tech-track').scrollIntoViewIfNeeded();
+  // The IntersectionObserver reports the strip in view asynchronously: wait for it to resume.
+  await expect.poll(async () => (await trackAnimation(page)).state).toBe('running');
   const a = await trackAnimation(page);
 
   expect(a.name).not.toBe('none');
@@ -849,7 +851,8 @@ test('REQ-HOME-102 hover over the strip region and keyboard focus on the button 
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.getByTestId('tech-track').scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
-  expect((await trackAnimation(page)).state).toBe('running');
+  // The IntersectionObserver reports the strip in view asynchronously: wait for it to resume.
+  await expect.poll(async () => (await trackAnimation(page)).state).toBe('running');
 
   // The list moves, so Playwright's stability wait would never settle: force the hover.
   await page.getByTestId('tech-strip').hover({ force: true });
