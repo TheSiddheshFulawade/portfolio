@@ -1,7 +1,7 @@
 import { createRng } from './rng';
 
 /**
- * A simplified model of the PayFlow saga in payflow `SPEC.md` section 4, read at commit 5f371dd (PF-01 to PF-07 merged).
+ * A simplified model of the PayFlow saga in payflow `SPEC.md` section 4, read at commit 4c381fe (release v1.0.0, PF-01 to PF-12).
  * Pure and deterministic: no clock, timers or DOM. Time is model time in ms, advanced by the model itself.
  * Each `step()` is exactly one of: a commit, one delivery, one relay ack, one fault toggle or one sweeper re-send.
  * An inbox row, the effect and the outgoing message of a delivery commit in the same step.
@@ -87,14 +87,14 @@ export interface SagaSnapshot {
   readonly walletUp: boolean;
 }
 
-/** How much of each scenario is merged at the pinned payflow commit. */
+/** What checks each scenario in the payflow repository at the pinned commit (checked by tests, not formally proven). */
 export const SCENARIO_LABELS: Record<Scenario, string> = {
-  completes: 'merged, tested per service',
-  'duplicate-delivery': 'merged, tested per service',
-  'insufficient-funds': 'merged, tested per service',
-  'risk-rejection': 'merged, tested per service',
-  'broker-outage': 'partly merged',
-  'wallet-crash': 'partly merged',
+  completes: 'checked by tests',
+  'duplicate-delivery': 'checked by tests',
+  'insufficient-funds': 'checked by tests',
+  'risk-rejection': 'checked by tests',
+  'broker-outage': 'checked by tests, including chaos run C2',
+  'wallet-crash': 'checked by tests, including chaos run C1',
 };
 
 /** First-attempt step deadlines (SPEC section 4). */

@@ -1,46 +1,46 @@
 # Engineering decisions shown on Home (REQ-HOME-105): choice, rejected option, reason, cost and evidence.
-# Evidence points at the repository files at a recorded commit: payflow 5f371dd, settlement-lab b863270
+# Evidence points at the repository files at a recorded commit: payflow 4c381fe, settlement-lab b863270
 # (README) and 3eb119a (measured results). Claims are in docs/accuracy/claims.md.
 id: decisions
 published: true
-updated: 2026-11-24
+updated: 2026-11-29
 items:
   - id: orchestrated-saga
     order: 10
     title: Orchestrated saga
     choice: One service, payment-service, owns each payment's state and sends the commands to the wallet and risk services.
     rejected: Choreography, where each service reacts to the others' events.
-    reason: Where a payment is and why is one query, and timeouts and compensation have one owner. In choreography the state machine is spread over the services. A sweeper re-sends an overdue command up to 3 times under a new message id, then compensates by releasing any hold (merged and tested per service in PF-06; chaos tests are not built yet).
+    reason: Where a payment is and why is one query, and timeouts and compensation have one owner. In choreography the state machine is spread over the services. A sweeper re-sends an overdue command up to 3 times under a new message id, then compensates by releasing any hold. The re-send and the compensation are tested per service. Chaos runs C1 to C5 on the running system, one run each, check that every payment ends with the expected outcome and that the six invariants hold; they do not show which recovery path each payment took. Checked by tests, not formally proven.
     cost: The orchestrator knows every step, so it is coupled to all of them.
     evidence:
       - label: PayFlow, ADR-0002 decision 2
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/4c381fe/docs/adr/0002-architecture.md
       - label: PayFlow, SPEC section 4
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/SPEC.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/4c381fe/SPEC.md
   - id: hold-then-capture
     order: 20
     title: Hold funds, then capture
     choice: Reserve the amount as a hold, check risk, then capture the hold.
     rejected: Check risk first, then debit the payer and credit the payee, with a compensating transaction that returns the money if a later step fails.
-    reason: No money leaves the payer before capture, so undoing a payment before capture is one local transaction that releases the hold. The end state REVERSED (merged in PF-06) means any hold was released and nothing was captured, an authorisation reversal in card terms, not captured money sent back. If the release finds the hold already captured, the payment ends COMPLETED, never REVERSED.
+    reason: No money leaves the payer before capture, so undoing a payment before capture is one local transaction that releases the hold. The end state REVERSED means any hold was released and nothing was captured, an authorisation reversal in card terms, not captured money sent back. If the release finds the hold already captured, the payment ends COMPLETED, never REVERSED.
     cost: A hold is extra state. Every failure from the moment a hold may exist needs a release, the release must be safe to repeat, and a payment that has been captured is not undone this way.
     evidence:
       - label: PayFlow, ADR-0002 decision 3
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/4c381fe/docs/adr/0002-architecture.md
       - label: PayFlow, SPEC section 4
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/SPEC.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/4c381fe/SPEC.md
   - id: transactional-outbox
     order: 30
     title: Transactional outbox
     choice: Write the outgoing message to an outbox table in the same database transaction as the state change, and let a polling relay publish it.
     rejected: Writing to the database and publishing to Kafka as two separate steps.
-    reason: A state change and its message commit together, so a crash cannot leave one without the other. Merged tests cover the rollback case and a relay crash after sending and before marking the row sent.
+    reason: A state change and its message commit together, so a crash cannot leave one without the other. Tests cover the rollback case and a relay crash after sending and before marking the row sent.
     cost: Delivery becomes at least once, and the polling relay adds some latency and database load.
     evidence:
       - label: PayFlow, ADR-0002 decision 4
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/4c381fe/docs/adr/0002-architecture.md
       - label: PayFlow, messaging module tests (OutboxWriterTest, OutboxRelayTest)
-        url: https://github.com/TheSiddheshFulawade/payflow/tree/5f371dd/messaging/src/test/java/com/siddheshfulawade/payflow/messaging
+        url: https://github.com/TheSiddheshFulawade/payflow/tree/4c381fe/messaging/src/test/java/com/siddheshfulawade/payflow/messaging
   - id: idempotent-inbox
     order: 40
     title: Idempotent inbox
@@ -50,9 +50,9 @@ items:
     cost: Each consumer keeps a processed-message table, and someone has to decide how long to keep its rows.
     evidence:
       - label: PayFlow, ADR-0002 decision 5
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/4c381fe/docs/adr/0002-architecture.md
       - label: PayFlow, messaging module tests (IdempotentConsumerTest)
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/messaging/src/test/java/com/siddheshfulawade/payflow/messaging/IdempotentConsumerTest.java
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/4c381fe/messaging/src/test/java/com/siddheshfulawade/payflow/messaging/IdempotentConsumerTest.java
   - id: ordered-locking
     order: 50
     title: Ordered locking
@@ -74,4 +74,4 @@ items:
     cost: Row mapping is written by hand, and there is no change tracking to lean on.
     evidence:
       - label: PayFlow, ADR-0002 decision 10
-        url: https://github.com/TheSiddheshFulawade/payflow/blob/5f371dd/docs/adr/0002-architecture.md
+        url: https://github.com/TheSiddheshFulawade/payflow/blob/4c381fe/docs/adr/0002-architecture.md

@@ -1,17 +1,17 @@
 # Copy of the PayFlow board on /projects (spec 005 RD-08). The notes and `reversed` are audited wording: change them only
-# with a re-audit. Source: payflow SPEC.md section 4 and the section 8 task list, read at commit 5f371dd.
+# with a re-audit. Source: payflow SPEC.md section 4 and the section 8 task list, read at commit 4c381fe (release v1.0.0).
 id: saga
 published: true
-updated: 2026-11-28
+updated: 2026-11-29
 board:
   heading: PayFlow in the browser
   label: Simplified model
   lead: Choose a scenario and run one payment through three services. Watch each outbox, inbox and wallet change, and the log of every message. Nothing runs on a server.
   notes:
-    - A simplified model of the saga in SPEC.md section 4 of payflow, read at commit 5f371dd. Message ids come from the model's seed, the amounts are small examples in minor units, and nothing here is a measurement.
-    - "Merged at that commit: the messaging library, wallet-service, risk-service, payment-service with compensation, timeouts and the sweeper, and OAuth 2.0 security in all three services (PF-01 to PF-07). Each is tested on its own service. The model leaves out tokens and the wallet owner check. Nothing yet runs the three services together."
-    - 'The "What is built" line under the scenario list says how much of the chosen scenario is built. "Merged, tested per service" means each step has a merged test for its own service. "Partly merged" means the pieces are tested per service, but stopping a real wallet or broker is a system test in PF-09.'
-    - PF-08 to PF-12 (containers and a demo script, system tests with chaos scenarios, reconciliation, the README and the release) are specified, not built yet.
+    - A simplified model of the saga in SPEC.md section 4 of payflow, read at commit 4c381fe (release v1.0.0). Message ids come from the model's seed, the amounts are small examples in minor units, and nothing here is a measurement.
+    - "Released at that commit (PF-01 to PF-12): the messaging library, wallet-service, risk-service, payment-service with compensation, timeouts and the sweeper, OAuth 2.0 security, containers, system and chaos tests, and reconciliation. Each service is tested on its own, and the system tests run all three together. The model leaves out tokens and the wallet owner check. Open source (MIT), runs locally, not hosted, no real money moves."
+    - 'The "How it is checked" line under the scenario list says what checks the chosen scenario in the repository. "Checked by tests" means each step has a test. "Including chaos run C1" or "C2" means a system test also kills the wallet-service or restarts the Kafka broker during a batch of 40 payments, one run each on a laptop and a GitHub runner. C1 and C2 check the end state and the six invariants, not each step shown here; those steps are checked by the per-service tests. These are checked by tests, not formally proven.'
+    - 'Not checked, and known limits: chaos run C6 (two payment-service instances at once) was cut, and velocity limits are approximate under failure.'
     - The model takes one step at a time, such as a commit, a delivery, an acknowledgement from the broker, a fault or a sweeper re-send. The sweeper acts only when nothing else can, so it never races a reply, and compensation after repeated timeouts is not modelled.
     - "A redelivered message keeps its message id, and the inbox drops it. A command the sweeper re-sends gets a new message id and a higher attempt number, and the wallet's hold row and risk-service's decision row stop a second effect. Replies count only for the payment's current attempt, except while it releases a hold: the wallet's answer to any release attempt states the hold's final state, so it counts."
     - Capture moves the balance at once, as in PayFlow. In card payments a capture submits the payment for clearing, and money moves at settlement.
@@ -29,7 +29,7 @@ board:
     broker-outage: Broker unavailable for 4 s of model time (the command waits unsent in the outbox; the sweeper never re-sends an unsent command)
     insufficient-funds: Payer has too little available
   fields:
-    coverage: 'What is built:'
+    coverage: 'How it is checked:'
     state: Payment state
     stateNone: not created yet
     payer: Payer wallet

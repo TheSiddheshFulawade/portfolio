@@ -3,11 +3,11 @@ id: payflow
 published: true
 featured: true
 order: 10
-updated: 2026-11-28
+updated: 2026-11-29
 title: PayFlow
 tagline: A payment saga across three services. Reserve funds, check risk, capture.
-status: In development
-phase: in-development
+status: "Released v1.0.0: open source (MIT), runs locally, not hosted, no real money moves"
+phase: released
 stack: [Java, Spring Boot, Apache Kafka, PostgreSQL, Hazelcast, Testcontainers]
 repo: https://github.com/TheSiddheshFulawade/payflow
 proven:
@@ -18,23 +18,19 @@ proven:
   - "Compensation and timeouts: a risk rejection or a failed capture moves the payment to RELEASING, sends ReleaseFunds and ends REVERSED when the wallet confirms the release; a re-sent or redelivered rejection adds no second release; a reply from an older attempt changes nothing, except while the payment is RELEASING: the wallet's FundsReleased or FundsCaptured counts for any attempt, because it states the final state of the hold row; a reply after the payment ended changes nothing. A step with no reply by its deadline is re-sent up to 3 times under a new message id, then compensated with ReleaseFunds: any hold is released, and a hold the wallet already captured ends the payment COMPLETED; a release is re-sent until the wallet answers, so a payment cannot end REVERSED while money is held. A payment whose command is still unsent in the outbox is postponed, not re-sent or released."
   - "Recovery sweeper: two sweepers running at once never take the same payment; a payment that fails to sweep does not stop the others; a reply that was parked on the dead-letter topic is recovered by the re-send. A jqwik state-machine property runs 1,500 random scenarios with crashes, late and duplicate replies and sweeps, and checks the saga's safety rules after every step and that every payment reaches a terminal state once the faults stop."
   - "Security (PF-07): payment-service, wallet-service and risk-service are OAuth 2.0 resource servers. Every endpoint except the health check refuses a request with no token, an unsigned or forged token, an expired token, or a token with the wrong issuer or audience, with a 401 problem details response; the exact realm role names decide access, and a valid token without the role gets 403 (risk-service has no endpoint besides the health check, so every token is refused there). The client id of a payment is the token subject and cannot be claimed in a header. A client reads only the payments it created: another client's payment answers 404, the same as an unknown id. wallet-service holds money only for the wallet's owner; any other requester gets `FundsRejected` with reason `OWNER_MISMATCH`, which ends the payment `REJECTED` and reveals nothing about the balance, and a re-sent or redelivered reserve is answered the same way. One integration test class validates tokens from a real Keycloak container."
-  - "CI at this commit: unit tests on Linux and Windows with JDK 21 and 25, and the Testcontainers integration tests on Linux, all green."
-planned:
-  - "Dockerfiles, a full Docker Compose stack and a demo script (PF-08)."
-  - "Chaos tests that stop services and the Kafka broker in the middle of payments, then check the money invariants (PF-09)."
-  - "End-of-day reconciliation with Spring Batch (PF-10)."
-  - "README with diagrams and a measured reconciliation run (PF-11) and the v1.0.0 release (PF-12)."
+  - "CI workflow at 4c381fe: verify on Ubuntu and Windows with JDK 21 and 25, the Testcontainers integration tests, and the system and chaos tests on Ubuntu with JDK 25."
 simulation: saga
 ---
 
-> Original work, open source (MIT), built in public. It uses no employer design, naming, code or data. State described here: commit `5f371dd`.
+> Original work, open source (MIT), built in public. It uses no employer design, naming, code or data. State described here: release v1.0.0, tag commit `4c381fe`.
 
 ## The problem
 
 A payment that touches several services can fail halfway: a service crashes, the broker restarts, a message
 arrives twice or is never answered. PayFlow is a design for keeping money safe in those cases: no money lost,
-nothing charged twice, and every payment ending in one terminal state. It is in development: this page
-describes the design and says what no merged test proves yet.
+nothing charged twice, and every payment ending in one terminal state. Release v1.0.0 runs the three
+services together and checks that after every system and chaos run. This page gives the design, the results with
+their conditions, and what was not checked.
 
 ## The saga
 
@@ -54,7 +50,7 @@ the payee's available in one local transaction. The sum of available plus held o
 
 ## What `REVERSED` means here
 
-`REVERSED` means any hold was released and nothing was captured (an authorisation reversal). It is reachable in the merged code: compensation and the sweeper merged in PF-06 and are tested.
+`REVERSED` means any hold was released and nothing was captured (an authorisation reversal). It is reachable in the released code: compensation and the sweeper are tested.
 The name is not "refunded" because no captured money returns. No money leaves the payer before capture, so ending a
 payment after a risk rejection or a failed capture means releasing the hold, and the payer's available balance is
 restored. The same state is reached when a release arrives and no hold was ever recorded, in which case the
@@ -74,7 +70,68 @@ never `REVERSED`.
 - **Every step is repeatable and every step before capture can be compensated.** Capture is the point after which
   a payment is complete; this saga does not undo it.
 
-## Not claimed yet
+## What is checked
 
-Chaos behaviour (killing a service or the broker in the middle of a payment) is designed and specified in
-`SPEC.md` until the system tests in PF-09 prove it. Nothing on this page is a measurement.
+After every chaos run and every end-to-end system test, six invariants are checked over the run's payments and wallets:
+
+1. Money is conserved: available plus held equals what was seeded.
+2. Nothing stays held.
+3. Every payment ends in a terminal state.
+4. A completed payment has exactly one capture: one debit of the payer's held balance and one credit of the payee's available balance, each of the payment amount.
+5. A reversed or rejected payment moved no money.
+6. One payment is created per client and `Idempotency-Key`.
+
+The terminal states are `COMPLETED`, `REVERSED` (any hold released before capture, so the amount is back in the
+payer's available balance; nothing captured) and `REJECTED` (the wallet refused the hold, nothing held). These are checked by tests, not formally proven: passing tests show
+that no violation was found in those runs.
+
+## Results
+
+These are two committed sets of results from the [v1.0.0 release](https://github.com/TheSiddheshFulawade/payflow/releases/tag/v1.0.0),
+not the browser model above. Every figure is one run, on the machine named with it.
+
+**Chaos scenarios C1 to C5.** Each sends a batch of 40 payments from 10 payers (C3 adds 7 from an eleventh payer after
+the kill) with a known mix of outcomes and injects its fault once 20 requests are accepted. Every payment must end
+within 3 minutes after the last request is answered, and all six invariants must hold. They held in every run below.
+Each time is the whole scenario in whole seconds, rounded down: from the start of the test (just before its wallets
+are seeded) until every payment is in a terminal state and the six invariants have passed, read every 2 s. It includes sending the
+batch and the injected outage or pause. It is not a recovery time or a latency.
+
+| Scenario | Fault                                                           | Laptop | GitHub runner |
+| -------- | --------------------------------------------------------------- | -----: | ------------: |
+| C1       | wallet-service killed, restarted after 5 s                      |   49 s |          49 s |
+| C2       | Kafka broker restarted                                          |   11 s |          10 s |
+| C3       | one risk-service instance killed, the other carries on          |   50 s |          50 s |
+| C4       | payment-service paused for 45 s, past every step deadline       |   51 s |          50 s |
+| C5       | every request sent 3 times at once with the same `Idempotency-Key`, plus C1's kill |  116 s |          49 s |
+
+One run of each scenario on each machine; not a benchmark. Laptop: AMD Ryzen 7 5800H, 15.4 GB RAM, Windows 11, Docker Desktop 28.1.1,
+2026-11-28. Runner: the `system` job on GitHub's `ubuntu-24.04`, JDK 25, the CI run on commit 9698c6d, 2026-11-28
+(the code under test is unchanged at 4c381fe, whose own CI run printed the same times). The laptop's C5 took
+longer than the runner's and the cause was not investigated.
+
+**Reconciliation (Spring Batch).** 10,000 payments took 2.4 s and 100,000 took 19.3 s of job time, and every pair
+matched. The rows were seeded on a closed business date (two or more days old, UTC; the job reconciles only such
+dates), not sent through the saga, as a consistent mix with no breaks. This measures speed, not break detection. One
+run each on the laptop above, 2026-11-28: the job on the host with JDK 25.0.1, the services in containers, warm stack.
+
+**Demo.** `demo.ps1` on the laptop (2026-11-28, before a later fix to how the risk image is built) sends four payments and
+ended with 2 `COMPLETED`, 1 `REVERSED` and 1 `REJECTED`; `demo.sh` was only syntax-checked.
+
+## Not checked, and known limits
+
+- C6, two payment-service instances running at once, was cut. The optimistic version guard is checked by integration
+  tests in which two handlers race for one payment, not by two running instances.
+- Velocity limits (5 payments per payer in 60 s) are approximate under failure: during a Hazelcast split or after
+  both members restart, a payer may pass more than 5 in a window. Money rules and the daily total are in PostgreSQL
+  and stay exact.
+- The chaos runs do not run reconciliation, and every result is one run on one laptop or one GitHub runner.
+- In the demo stack Kafka and Hazelcast are unauthenticated and plaintext on 127.0.0.1, inside the trust boundary; real
+  use needs SASL or mTLS and topic ACLs.
+
+## Status
+
+Released as v1.0.0 (tag commit `4c381fe`), open source under the MIT licence. It runs locally with Docker Compose.
+It is not hosted, nothing on this site calls it, and no real money moves: a capture is a transfer between two demo
+wallet rows in one database. To run it, follow "How to run" in the notes of the
+[v1.0.0 release](https://github.com/TheSiddheshFulawade/payflow/releases/tag/v1.0.0).

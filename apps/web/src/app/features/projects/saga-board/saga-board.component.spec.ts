@@ -17,7 +17,7 @@ import { SagaBoardComponent } from './saga-board.component';
 //     requestAnimationFrame, never on load, never on timers.
 //   - static copy comes from content/saga.yaml through core/content/saga-content.ts (`sagaContent`, imported only by the
 //     board): sagaContent.board = { heading, label ("Simplified model"), lead, notes: string[] (rendered verbatim; they
-//     name payflow 5f371dd and say PF-08 to PF-12 are "specified, not built yet"), reversed: string (the REVERSED
+//     name payflow 4c381fe, v1.0.0 and "checked by tests, not formally proven"), reversed: string (the REVERSED
 //     explanation: an authorisation reversal, any hold released, nothing captured) }.
 //   - <select> labelled "Scenario" with the six model scenarios as values; each option text contains that scenario's
 //     SCENARIO_LABELS label. The label of the chosen scenario is also shown as visible text outside the select.
@@ -414,15 +414,16 @@ describe('REQ-ACC-004 REQ-ACC-005 labels and copy', () => {
     for (const n of sagaContent.board.notes) expect(text()).toContain(norm(n));
   });
 
-  it('REQ-ACC-005 the notes name payflow 5f371dd and say PF-08 to PF-12 are specified, not built yet', () => {
+  it('REQ-ACC-005 the notes name payflow 4c381fe (v1.0.0), say PF-01 to PF-12 are released and that it is checked by tests, not formally proven', () => {
     const notes = sagaContent.board.notes.join(' ');
 
-    expect(notes).toContain('5f371dd');
+    expect(notes).toContain('4c381fe');
+    expect(notes).not.toContain('5f371dd');
     expect(notes).not.toContain('8566bf4');
-    expect(notes).toMatch(/PF-08/);
-    expect(notes).toMatch(/PF-01 to PF-07/);
-    expect(notes).toMatch(/PF-12/);
-    expect(notes).toMatch(/specified, not built yet/);
+    expect(notes).toMatch(/PF-01 to PF-12/);
+    expect(notes).toMatch(/checked by tests, not formally proven/);
+    expect(notes).toMatch(/C6/);
+    expect(notes).not.toMatch(/specified, not built yet/);
     expect(notes).not.toMatch(/production[- ]ready|fully tested|end-to-end tested/i);
   });
 
@@ -501,7 +502,7 @@ describe('REQ-ACC-004 REQ-ACC-005 labels and copy', () => {
     const ts = readFileSync(`${dir}saga-board.component.ts`, 'utf8');
 
     expect(html + ts).not.toMatch(
-      /authori[sz]ation reversal|simplified model|5f371dd|not built yet/i,
+      /authori[sz]ation reversal|simplified model|4c381fe|5f371dd|not built yet/i,
     );
   });
 
