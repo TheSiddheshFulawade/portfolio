@@ -24,7 +24,18 @@ export function inlinePage(html, read) {
     const css = read(sheet[1])
       .trim()
       .replace(/url\((["']?)\.\/media\//g, 'url($1/media/');
-    out = out.replace(SHEET, () => `<style>${css}</style>`);
+    // The body fonts are discovered only after the inline CSS is parsed; preload the two weights every page
+    // uses (REQ-PERF-102). Font preloads need crossorigin even when same-origin.
+    const fonts = [
+      ...css.matchAll(
+        /url\("?(\/media\/ibm-plex-sans-latin-(?:400|500)-normal-[\w-]+\.woff2)"?\)/g,
+      ),
+    ]
+      .map((m) => m[1])
+      .filter((href, i, all) => all.indexOf(href) === i)
+      .map((href) => `<link rel="preload" as="font" type="font/woff2" href="${href}" crossorigin>`)
+      .join('');
+    out = out.replace(SHEET, () => `${fonts}<style>${css}</style>`);
   }
   return out;
 }

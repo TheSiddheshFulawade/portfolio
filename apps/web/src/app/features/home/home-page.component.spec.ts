@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { ContentService } from '../../core/content/content.service';
@@ -123,6 +123,9 @@ async function setup(options: { reduce?: boolean; providers?: unknown[] } = {}) 
   const view = await render(HomePageComponent, {
     providers: [provideRouter([]), ...((options.providers as never[]) ?? [])],
   });
+  // The details below the fold sit in an @defer (on idle); let it load before the tests look at them.
+  for (const block of await view.fixture.getDeferBlocks())
+    await block.render(DeferBlockState.Complete);
   return { ...view, content: TestBed.inject(ContentService) };
 }
 
@@ -295,6 +298,15 @@ describe('HomePageComponent', () => {
       expect(img.getAttribute('height')).toBe('650');
       expect(img.classList.contains('frame')).toBe(true);
       expect(container.querySelectorAll('img')).toHaveLength(1);
+    });
+
+    it('REQ-PERF-102 the portrait is the LCP image: fetchpriority high and not lazy', async () => {
+      const photo = { src: '/photo.jpg', alt: 'Portrait', width: 520, height: 650 };
+      const { container } = await setup({ providers: [profileWith({ photo })] });
+      const img = container.querySelector('img.frame')!;
+
+      expect(img.getAttribute('fetchpriority')).toBe('high');
+      expect(img.getAttribute('loading')).not.toBe('lazy');
     });
 
     it('REQ-UI-105 a photo without sources renders the img and no source elements', async () => {

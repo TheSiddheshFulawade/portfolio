@@ -16,7 +16,9 @@
         }
       </ul>
     </header>
-    <div class="prose" [innerHTML]="note.html"></div>
+    @defer (hydrate never) {
+      <div class="prose" [innerHTML]="note.html"></div>
+    }
   </article>
 } @else {
   <sf-not-found-page />
