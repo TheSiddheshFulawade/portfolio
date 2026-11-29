@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## v1.2.0 (2026-11-29)
+
+- v1.2.0 perf gate: project and note prose kept from the prerender through hydration (`@defer (hydrate never)`, PayFlow LCP 5.1 s to 0.9 s on Slow 4G locally); Home portrait `fetchpriority=high`, IBM Plex Sans 400/500 preloaded, below-the-fold Home bands deferred (Home JS 123,538 to 115,435 B gzip -9); per-route JS budget e2e. Release audit copy fixes: PayFlow owner check trusts the Kafka requester (known limit), Kafka/Hazelcast binding, chaos runs per machine, C-69/C-70 sources, C-73 (005 RD-10).
+- Portrait on Home and About, served as AVIF or WebP with a JPEG fallback (`<picture>`, 4:5, each file under 60 KB, checked at build) (005 REQ-UI-105).
+- accuracy-baseline skill: trap 11 and four PayFlow glossary entries (tooling).
+- RD-09b PayFlow v1.0.0 hand-back: repinned to tag commit 4c381fe (open source MIT, runs locally, not hosted, no real money moves); measured chaos C1 to C5 (laptop and GitHub runner) and reconciliation (10,000 in 2.4 s, 100,000 in 19.3 s) with their conditions; board labels now "checked by tests"; "checked by tests, not formally proven"; claims C-57 to C-68.
+- RD-09 review: PayFlow repinned to 5f371dd (PF-07 security checked by tests, open source MIT) with the RELEASING attempt exception explained; Settlement Lab repinned to release v1.0.1 (b285466, open source MIT, results unchanged from 3eb119a); /404 layout shift removed; Home project rows wrap a long status at tablet widths; claim register complete to C-56 (unused ids noted); accuracy-baseline traps 1, 4, 19 and the OWNER_MISMATCH entry; technical, finance, security, UI and performance reviews pass on every page (005 RD-09).
+- Home technology strip scrolls continuously (right to left, seamless loop, pauses on hover and focus, Pause/Play button, static rows with reduced motion); REQ-HOME-102 amended with the user's approval on 2026-11-28 (005).
+- PayFlow in full on /projects, first: a simplified browser model of the saga in payflow SPEC.md section 4 at 167d172 with six labelled scenarios (merged, tested per service or partly merged), Run and Pause, an event log, inbox and outbox counts, balances and Σ(available + held), REVERSED explained as an authorisation reversal, redelivery causes and stored replies shown; prerendered and hydrated on viewport; payflow.md and claims repinned to 167d172 with PF-06 merged (005 RD-08).
+- Settlement Lab in full on /projects: a simplified browser model of settlement-lab v1.0.0 (ordered, CAS and two unsafe browser-only modes; retry inside a Resilience4j-rule breaker, relay in any non-open state, one open per outage run; six invariants), a board with queue, workers, accounts, breaker, outbox chart and a text step log, prerendered so its styles are CSP-hashed and hydrated on viewport (incremental hydration); the measured results table from results.json at 3eb119a; status from release v1.0.0; audited copy in content/lab.yaml (005 RD-07).
+- Home redesign: headline that cycles once and ends on the prerendered phrase, technology strip, the invariant field (a seeded double-entry model of node loss, partition and duplicate delivery, with counters derived from the entries), selected systems, experience without employer names, decisions and capabilities with evidence; `site.field` and `hero.support` content; browser-only work skipped on the server so prerender passes, the replay announced, run buttons keep focus, metric-matched font fallbacks and the theme script and global styles inlined by hash (no render-blocking request), audited field and decision wording, PayFlow evidence pinned to 167d172 (005 RD-05).
+- Spec 004 (Lab page) parked: the Settlement Lab API is not deployed; the live demos stay browser simulations (docs).
+- Experience with a label rail and themed highlights, then education, certifications and achievements; About with the optional portrait, bio and capabilities with evidence (education moved to Experience; `site` evidence links to this site's source; skills without evidence hidden) (005 RD-06).
+- Shell fixes from the RD-04 re-review: the open mobile menu scrolls in short viewports, scroll padding covers a wrapped header on small phones, header buttons use the control border, and the navigation follows the spec order (005 RD-04).
+- Design blueprint published in `docs/design/blueprint/` with the known errors of its simulations and their corrections (005).
+- `/progress` command: read-only status, effort-weighted percent and dates for the three projects from git, GitHub and the spec tasks; runs no tests (tooling).
+- Redesign content: `decisions.yaml` with six decisions and pinned evidence, four capability groups with evidence, themed experience highlights, PayFlow content that separates proven from planned, Settlement Lab rewritten for the Java 21 run, 12 measured rows from `results.json` at 3eb119a, hero and section labels, and the RD-01 content corrections (005 RD-03).
+- Sticky header, four-column footer (identity, site, systems, profiles, location, counter), closing contact section above the footer, and a 404 with a decorative dot field that is drawn once and settles (005 RD-04).
+- Design system moved to the redesign: new palette and display sizes, shared rail, row, button and chip styles, short route fades that reduced motion skips (005 RD-02).
+- Spec 005 (redesign, v1.2.0) approved and corrected after the RD-01 audit; `technical-auditor`, `finance-auditor` and `motion-designer` agents, the `accuracy-baseline` skill and the claim register, wired into `/review` and `/release` (005 RD-01).
+- `docs/threat-model.md`: STRIDE model of the site, content build, `/api/visits`, D1 and CI (security baseline).
+- Header: the desktop navigation starts at 56rem, so six or seven items stay on one row; smoke tests at 895 and 896 px (002 REQ-UI-001).
+- Spec 004 (`/lab` page) drafted against the approved Lab runs API contract; not approved yet.
+
 ## v1.0.1 (2026-11-23)
 
 - Contact page meta description no longer mentions a resume PDF (002 REQ-PAGE-008, v1 ships without one).

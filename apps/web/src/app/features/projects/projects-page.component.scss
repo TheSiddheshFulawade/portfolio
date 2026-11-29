@@ -16,13 +16,18 @@
   font-size: var(--step-1);
 }
 
-.cards,
 .earlier-list {
   display: grid;
   gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
 }
 
 .card {
@@ -77,4 +82,20 @@
     font-family: var(--font-mono);
     font-size: var(--step--2);
   }
+}
+
+.lab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.lab-placeholder {
+  display: flex;
+  min-height: 24rem;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--dim);
 }

@@ -1,4 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { within } from '@testing-library/angular';
@@ -11,6 +13,10 @@ async function open(url: string) {
   });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
+  // The prose sits in an @defer (hydrate never): render it as the browser does on client navigation.
+  for (const block of await harness.fixture.getDeferBlocks()) {
+    await block.render(DeferBlockState.Complete);
+  }
   // Query inside the routed element; never move it into document.body (it would leak into other spec files).
   return { content: TestBed.inject(ContentService), screen: within(harness.routeNativeElement!) };
 }
@@ -57,5 +63,14 @@ describe('ProjectPageComponent', () => {
     expect(screen.getByRole('link', { name: 'All projects' }).getAttribute('href')).toBe(
       '/projects',
     );
+  });
+  it('REQ-PERF-103 the prose stays server-rendered through hydration (@defer hydrate never)', () => {
+    const html = readFileSync(
+      join(process.cwd(), 'src/app/features/projects/project-page.component.html'),
+      'utf8',
+    );
+    const block = /@defer\s*\(\s*hydrate never\s*\)\s*\{[\s\S]*?class="prose"[\s\S]*?\}/.exec(html);
+
+    expect(block, 'project page prose must sit inside @defer (hydrate never)').not.toBeNull();
   });
 });
