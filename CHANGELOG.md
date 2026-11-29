@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.2.0 (2026-11-29)
+
 - v1.2.0 perf gate: project and note prose kept from the prerender through hydration (`@defer (hydrate never)`, PayFlow LCP 5.1 s to 0.9 s on Slow 4G locally); Home portrait `fetchpriority=high`, IBM Plex Sans 400/500 preloaded, below-the-fold Home bands deferred (Home JS 123,538 to 115,435 B gzip -9); per-route JS budget e2e. Release audit copy fixes: PayFlow owner check trusts the Kafka requester (known limit), Kafka/Hazelcast binding, chaos runs per machine, C-69/C-70 sources, C-73 (005 RD-10).
 - Portrait on Home and About, served as AVIF or WebP with a JPEG fallback (`<picture>`, 4:5, each file under 60 KB, checked at build) (005 REQ-UI-105).
 - accuracy-baseline skill: trap 11 and four PayFlow glossary entries (tooling).
