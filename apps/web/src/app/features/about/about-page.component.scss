@@ -10,6 +10,10 @@
   width: min(100%, 11.5rem);
 }
 
+.photo picture {
+  display: block;
+}
+
 .photo img {
   display: block;
   aspect-ratio: 4 / 5;

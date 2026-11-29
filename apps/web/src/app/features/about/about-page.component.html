@@ -5,14 +5,19 @@
 <div class="top" [class.with-photo]="profile.photo">
   @if (profile.photo; as photo) {
     <figure class="photo">
-      <img
-        [src]="photo.src"
-        [alt]="photo.alt"
-        [width]="photo.width"
-        [height]="photo.height"
-        fetchpriority="high"
-        decoding="async"
-      />
+      <picture>
+        @for (s of photo.sources ?? []; track s.src) {
+          <source [attr.srcset]="s.src" [attr.type]="s.type" />
+        }
+        <img
+          [src]="photo.src"
+          [alt]="photo.alt"
+          [width]="photo.width"
+          [height]="photo.height"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
     </figure>
   }
   <div class="bio">

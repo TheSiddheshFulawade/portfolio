@@ -35,14 +35,19 @@
   </div>
   @if (profile.photo; as photo) {
     <figure class="photo">
-      <img
-        class="frame"
-        [src]="photo.src"
-        [alt]="photo.alt"
-        [width]="photo.width"
-        [height]="photo.height"
-        decoding="async"
-      />
+      <picture>
+        @for (s of photo.sources ?? []; track s.src) {
+          <source [attr.srcset]="s.src" [attr.type]="s.type" />
+        }
+        <img
+          class="frame"
+          [src]="photo.src"
+          [alt]="photo.alt"
+          [width]="photo.width"
+          [height]="photo.height"
+          decoding="async"
+        />
+      </picture>
     </figure>
   }
 </section>

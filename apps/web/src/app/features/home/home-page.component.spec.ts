@@ -265,6 +265,51 @@ describe('HomePageComponent', () => {
       expect(images[0].getAttribute('width')).toBe('1200');
       expect(images[0].getAttribute('height')).toBe('1500');
     });
+
+    it('REQ-UI-105 serves AVIF then WebP sources in order, with the JPEG img as fallback', async () => {
+      const photo = {
+        src: '/img/portrait.jpg',
+        alt: 'Siddhesh Fulawade',
+        width: 520,
+        height: 650,
+        sources: [
+          { src: '/img/portrait.avif', type: 'image/avif' as const },
+          { src: '/img/portrait.webp', type: 'image/webp' as const },
+        ],
+      };
+      const { container } = await setup({ providers: [profileWith({ photo })] });
+
+      const picture = container.querySelector('picture')!;
+      expect(picture).not.toBeNull();
+      const sources = [...picture.querySelectorAll('source')];
+      expect(sources.map((s) => s.getAttribute('type'))).toEqual(['image/avif', 'image/webp']);
+      expect(sources.map((s) => s.getAttribute('srcset'))).toEqual([
+        '/img/portrait.avif',
+        '/img/portrait.webp',
+      ]);
+      const img = picture.querySelector('img')!;
+      expect(picture.lastElementChild).toBe(img);
+      expect(img.getAttribute('src')).toBe('/img/portrait.jpg');
+      expect(img.getAttribute('alt')).toBe('Siddhesh Fulawade');
+      expect(img.getAttribute('width')).toBe('520');
+      expect(img.getAttribute('height')).toBe('650');
+      expect(img.classList.contains('frame')).toBe(true);
+      expect(container.querySelectorAll('img')).toHaveLength(1);
+    });
+
+    it('REQ-UI-105 a photo without sources renders the img and no source elements', async () => {
+      const photo = { src: '/photo.jpg', alt: 'Portrait', width: 520, height: 650 };
+      const { container } = await setup({ providers: [profileWith({ photo })] });
+
+      expect(container.querySelectorAll('source')).toHaveLength(0);
+      expect(container.querySelectorAll('img')).toHaveLength(1);
+    });
+
+    it('REQ-UI-105 without profile.photo there is no picture element either', async () => {
+      const { container } = await setup({ providers: [profileWith({ photo: undefined })] });
+
+      expect(container.querySelector('picture')).toBeNull();
+    });
   });
 
   // REQ-HOME-102 (amended 2026-11-28, RD-HOME-102a). Assumed markup: a track [data-testid="tech-track"] holds the

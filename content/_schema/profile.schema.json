@@ -92,6 +92,24 @@
         "height": {
           "type": "integer",
           "minimum": 1
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["src", "type"],
+            "additionalProperties": false,
+            "properties": {
+              "src": {
+                "type": "string",
+                "pattern": "^/[^/].*\\.(webp|avif)$"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["image/avif", "image/webp"]
+              }
+            }
+          }
         }
       }
     }

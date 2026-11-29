@@ -104,6 +104,8 @@ export interface Photo {
   alt: string;
   width: number;
   height: number;
+  /** Modern formats tried first; `src` is the JPEG fallback. */
+  sources?: { src: string; type: 'image/avif' | 'image/webp' }[];
 }
 
 export interface Profile {
