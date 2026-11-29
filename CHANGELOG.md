@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Portrait on Home and About, served as AVIF or WebP with a JPEG fallback (`<picture>`, 4:5, each file under 60 KB, checked at build) (005 REQ-UI-105).
+- accuracy-baseline skill: trap 11 and four PayFlow glossary entries (tooling).
 - RD-09b PayFlow v1.0.0 hand-back: repinned to tag commit 4c381fe (open source MIT, runs locally, not hosted, no real money moves); measured chaos C1 to C5 (laptop and GitHub runner) and reconciliation (10,000 in 2.4 s, 100,000 in 19.3 s) with their conditions; board labels now "checked by tests"; "checked by tests, not formally proven"; claims C-57 to C-68.
 - RD-09 review: PayFlow repinned to 5f371dd (PF-07 security proven, open source MIT) with the RELEASING attempt exception explained; Settlement Lab repinned to release v1.0.1 (b285466, open source MIT, results unchanged from 3eb119a); /404 layout shift removed; Home project rows wrap a long status at tablet widths; claim register complete to C-56 (unused ids noted); accuracy-baseline traps 1, 4, 19 and the OWNER_MISMATCH entry; technical, finance, security, UI and performance reviews pass on every page (005 RD-09).
 - Home technology strip scrolls continuously (right to left, seamless loop, pauses on hover and focus, Pause/Play button, static rows with reduced motion); REQ-HOME-102 amended with the user's approval on 2026-11-28 (005).

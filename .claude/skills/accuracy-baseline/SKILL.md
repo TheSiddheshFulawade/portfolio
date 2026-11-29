@@ -50,6 +50,10 @@ A fix to a claim is re-audited; the author of a change never passes their own cl
 - **RTGS**: real-time gross settlement: each payment settles individually, without netting. **NEFT**: half-hourly batches,
   24x7, deferred net settlement.
 - **OWNER_MISMATCH**: the reason of a PayFlow `FundsRejected` when the requester does not own the payer wallet. It is checked after the unknown-wallet check and before status and funds (`WalletCommandHandler` l.102-107 at payflow 4c381fe, file unchanged since 5f371dd); no money is held, the hold row is stored `REJECTED` so a re-sent or redelivered reserve gets the same answer, and the payment ends `REJECTED`.
+- **Terminal vs final** (PayFlow): say a payment ends in a **terminal state** (`COMPLETED`, `REVERSED`, `REJECTED`; never left once reached). Keep "final" for settlement finality and for a hold row state that never changes (RELEASED, REJECTED, CAPTURED).
+- **Closed business date** (PayFlow): a UTC date of today minus 2 or older; reconciliation refuses any later date (`ReconciliationRun.requireClosed` l.108-115, UTC from `ReconJobConfig` l.38, at payflow 4c381fe).
+- **Reconciliation pairing** (PayFlow): payment-service and wallet-service statements for one closed date, one result per payment id (wallet lines of D-1, D and D+1 are looked up; a pair is reported once, on the payment date). MATCHED: `COMPLETED` with a CAPTURED hold whose captured amount equals the payment amount; `REVERSED` with a RELEASED or REJECTED hold, or `REJECTED` with a REJECTED hold, both with nothing captured. Otherwise MISSING_IN_WALLET, MISSING_IN_PAYMENTS, STATUS_MISMATCH (checked first) or AMOUNT_MISMATCH. A payment id repeated in a statement is refused and the run stops; it is never merged (`StatementMatcher` at payflow 4c381fe).
+- **REJECTED** (PayFlow payment state): the wallet refused the reserve and nothing is held. Reached only from FundsRejected while RESERVING; a risk rejection goes to RELEASING and ends `REVERSED` when the wallet confirms the release (`SagaStateMachine` l.62-63, 69 and 80-81 at payflow 4c381fe). A REJECTED hold row is different: it pairs with a REJECTED or a REVERSED payment.
 - **Exactly once**: say what it applies to. Delivery is at least once; the _effect_ happens once, through idempotency.
 
 ## Traps already found (check them every time)
@@ -68,7 +72,9 @@ A fix to a claim is re-audited; the author of a change never passes their own cl
 8. Deadlock means the run never finishes, so the invariants are "not evaluated", not "failed".
 9. A browser simulation is never presented as a measurement, and measured numbers never come from a simulation.
 10. A partition does not say which side may write. Don't claim quorum or consensus: neither project implements it.
-11. PayFlow in development: chaos behaviour is designed and specified until the `system` CI job proves it.
+11. PayFlow v1.0.0 (4c381fe): chaos C1 to C5 are system tests checked by the `system` job, one recorded run each: a laptop and the GitHub `system` job (run on 9698c6d; code under test unchanged at 4c381fe); C6 was cut.
+    Say "checked by tests, not formally proven", never "proven". Chaos times are whole-scenario durations in whole seconds, rounded down,
+    not recovery times. Chaos runs assert the end state and the six invariants, not the recovery path each payment took.
 12. Product names: Azure AI Foundry was announced on 19 Nov 2024 (before that, Azure AI Studio). The product names are Azure
     Notification Hubs and Red Hat Data Grid. Azure AI Foundry was later renamed Microsoft Foundry: not a name for 2024 work.
 13. Settlement Lab rates count submissions answered by the engine (2,006 duplicates and 802 to 853 rejections per 100,000

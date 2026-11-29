@@ -5,6 +5,16 @@ updated: 2026-11-24
 name: Siddhesh Fulawade
 headline: Full stack Java engineer · payments and distributed systems
 location: Navi Mumbai, India
+photo:
+  src: /img/portrait.jpg
+  alt: Siddhesh Fulawade
+  width: 520
+  height: 650
+  sources:
+    - src: /img/portrait.avif
+      type: image/avif
+    - src: /img/portrait.webp
+      type: image/webp
 summary: >-
   I build payment software that has to stay correct under load: Spring Boot microservices for
   ISO 20022 messages, Kafka and IBM MQ pipelines, and thread-safe transaction processing in

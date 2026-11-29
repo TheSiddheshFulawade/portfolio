@@ -224,15 +224,18 @@ export async function buildContent({
   /** REQ-UI-105: the portrait exists, is under 60 KB, is declared 4:5 and has alt text (schema). */
   function checkPhoto(photo) {
     if (!photo || typeof photo !== 'object') return;
-    const { src, width, height } = photo;
-    if (typeof src === 'string') {
-      const file = join(publicDir, src);
+    const { src, width, height, sources } = photo;
+    const checkFile = (path, label) => {
+      if (typeof path !== 'string') return;
+      const file = join(publicDir, path);
       if (!existsSync(file)) {
-        errors.push(`profile.yaml: photo "${src}" not found in public/`);
+        errors.push(`profile.yaml: ${label} "${path}" not found in public/`);
       } else if (statSync(file).size >= PHOTO_MAX_BYTES) {
-        errors.push(`profile.yaml: photo "${src}" must be under 60 KB`);
+        errors.push(`profile.yaml: ${label} "${path}" must be under 60 KB`);
       }
-    }
+    };
+    checkFile(src, 'photo');
+    if (Array.isArray(sources)) for (const s of sources) checkFile(s?.src, 'photo source');
     if (Number.isInteger(width) && Number.isInteger(height) && width * 5 !== height * 4)
       errors.push(`profile.yaml: photo must be 4:5 (width:height), got ${width}x${height}`);
   }

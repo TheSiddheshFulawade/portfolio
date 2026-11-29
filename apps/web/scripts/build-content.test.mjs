@@ -1124,6 +1124,89 @@ test('REQ-UI-105 a photo needs non-empty alt text, width and height', async () =
   assert.match(joined(b.errors), /profile\.yaml: \/photo must have required property 'width'/);
 });
 
+// --- photo sources: AVIF and WebP with a JPEG fallback (REQ-UI-105) -------------------------
+const SOURCES = [
+  { src: '/portrait.avif', type: 'image/avif' },
+  { src: '/portrait.webp', type: 'image/webp' },
+];
+function withSources(sources, files = { 'portrait.avif': 15 * 1024, 'portrait.webp': 30 * 1024 }) {
+  const c = withPhoto({ ...PHOTO, sources });
+  for (const [name, bytes] of Object.entries(files)) {
+    if (bytes !== null) writeFileSync(join(c.pub, name), Buffer.alloc(bytes, 1));
+  }
+  return c;
+}
+
+test('REQ-UI-105 photo sources in order, each present and under 60 KB, build into the profile', async () => {
+  const c = withSources(SOURCES);
+  const { content, errors } = await buildContent({ contentDir: c.dir, publicDir: c.pub });
+  c.done();
+
+  assert.deepEqual(photoErrs(errors), []);
+  assert.deepEqual(content.profile.photo.sources, SOURCES);
+});
+
+test('REQ-UI-105 a source type other than image/avif or image/webp fails the schema', async () => {
+  const c = withSources([{ src: '/portrait.avif', type: 'image/png' }]);
+  const { errors } = await buildContent({ contentDir: c.dir, publicDir: c.pub });
+  c.done();
+
+  assert.match(joined(errors), /profile\.yaml: \/photo\/sources\/0\/type /);
+});
+
+test('REQ-UI-105 a source needs both src and type, and no extra keys', async () => {
+  const noType = withSources([{ src: '/portrait.avif' }]);
+  const a = await buildContent({ contentDir: noType.dir, publicDir: noType.pub });
+  noType.done();
+  assert.match(
+    joined(a.errors),
+    /profile\.yaml: \/photo\/sources\/0 must have required property 'type'/,
+  );
+
+  const extra = withSources([{ ...SOURCES[0], width: 520 }]);
+  const b = await buildContent({ contentDir: extra.dir, publicDir: extra.pub });
+  extra.done();
+  assert.match(
+    joined(b.errors),
+    /profile\.yaml: \/photo\/sources\/0 must NOT have additional properties/,
+  );
+});
+
+test('REQ-UI-105 a source src that is not an avif or webp path fails the schema', async () => {
+  const c = withSources([{ src: '/portrait.jpg', type: 'image/avif' }]);
+  const { errors } = await buildContent({ contentDir: c.dir, publicDir: c.pub });
+  c.done();
+
+  assert.match(joined(errors), /profile\.yaml: \/photo\/sources\/0\/src /);
+});
+
+test('REQ-UI-105 a source file that does not exist fails', async () => {
+  const c = withSources(SOURCES, { 'portrait.avif': 15 * 1024, 'portrait.webp': null });
+  const { errors } = await buildContent({ contentDir: c.dir, publicDir: c.pub });
+  c.done();
+
+  assert.match(
+    joined(errors),
+    /profile\.yaml: .*photo.*\/portrait\.webp.*(not found|does not exist)/i,
+  );
+  assert.doesNotMatch(joined(errors), /\/portrait\.avif/);
+});
+
+test('REQ-UI-105 a source of 60 KB or more fails, one just under passes', async () => {
+  const big = withSources(SOURCES, { 'portrait.avif': 60 * 1024, 'portrait.webp': 30 * 1024 });
+  const a = await buildContent({ contentDir: big.dir, publicDir: big.pub });
+  big.done();
+  assert.match(joined(a.errors), /profile\.yaml: .*photo.*\/portrait\.avif.*60 KB/i);
+
+  const edge = withSources(SOURCES, {
+    'portrait.avif': 60 * 1024 - 1,
+    'portrait.webp': 60 * 1024 - 1,
+  });
+  const b = await buildContent({ contentDir: edge.dir, publicDir: edge.pub });
+  edge.done();
+  assert.deepEqual(photoErrs(b.errors), []);
+});
+
 // --- disclosure: work-history names stay inside content/experience ---------------------------
 const profileWith = (text) =>
   withContent((d) => edit(d, 'profile.yaml', (s) => s.replace('I build payment software', text)));
@@ -1249,6 +1332,8 @@ function generatedPaths() {
 test('REQ-PERF-101 main writes content.json, home.json and results.json; the shell file holds neither page-only dataset', async () => {
   const { out, files } = generatedPaths();
   const pub = mkdtempSync(join(tmpdir(), 'public-'));
+  // The real profile names a portrait; give the temp public dir the real images.
+  cpSync(resolve(REAL, '../apps/web/public/img'), join(pub, 'img'), { recursive: true });
   const logs = [];
   const log = (m) => logs.push(m);
   const code = await main([], { ...files, publicDir: pub, log, error: log });

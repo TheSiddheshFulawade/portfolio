@@ -66,6 +66,43 @@ describe('AboutPageComponent', () => {
     expect(+img.getAttribute('width')! * 5).toBe(+img.getAttribute('height')! * 4);
   });
 
+  it('REQ-UI-105 serves AVIF then WebP sources in order, with the JPEG img as fallback', async () => {
+    const photo = {
+      src: '/img/portrait.jpg',
+      alt: 'Siddhesh Fulawade',
+      width: 520,
+      height: 650,
+      sources: [
+        { src: '/img/portrait.avif', type: 'image/avif' },
+        { src: '/img/portrait.webp', type: 'image/webp' },
+      ],
+    } as Photo;
+    const { container } = await setup({ photo });
+
+    const picture = container.querySelector('picture')!;
+    expect(picture).not.toBeNull();
+    const sources = [...picture.querySelectorAll('source')];
+    expect(sources.map((s) => s.getAttribute('type'))).toEqual(['image/avif', 'image/webp']);
+    expect(sources.map((s) => s.getAttribute('srcset'))).toEqual([
+      '/img/portrait.avif',
+      '/img/portrait.webp',
+    ]);
+    const img = picture.querySelector('img')!;
+    expect(picture.lastElementChild).toBe(img);
+    expect(img.getAttribute('src')).toBe('/img/portrait.jpg');
+    expect(img.getAttribute('alt')).toBe('Siddhesh Fulawade');
+    expect(img.getAttribute('width')).toBe('520');
+    expect(img.getAttribute('height')).toBe('650');
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+
+  it('REQ-UI-105 a photo without sources renders the img and no source elements', async () => {
+    const { container } = await setup({ photo: PHOTO });
+
+    expect(container.querySelectorAll('source')).toHaveLength(0);
+    expect(container.querySelector('img')!.getAttribute('src')).toContain('portrait.webp');
+  });
+
   it('REQ-ABOUT-101 REQ-UI-105 closes up without the photo: no img, no figure, no placeholder', async () => {
     const { container } = await setup({ photo: undefined });
 
