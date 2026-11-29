@@ -10,7 +10,7 @@ items:
     title: Orchestrated saga
     choice: One service, payment-service, owns each payment's state and sends the commands to the wallet and risk services.
     rejected: Choreography, where each service reacts to the others' events.
-    reason: Where a payment is and why is one query, and timeouts and compensation have one owner. In choreography the state machine is spread over the services. A sweeper re-sends an overdue command up to 3 times under a new message id, then compensates by releasing any hold. The re-send and the compensation are tested per service. Chaos runs C1 to C5 on the running system, one run each, check that every payment ends with the expected outcome and that the six invariants hold; they do not show which recovery path each payment took. Checked by tests, not formally proven.
+    reason: Where a payment is and why is one query, and timeouts and compensation have one owner. In choreography the state machine is spread over the services. A sweeper re-sends an overdue command up to 3 times under a new message id, then compensates by releasing any hold. The re-send and the compensation are tested per service. Chaos runs C1 to C5 on the running system, one recorded run of each on a laptop and a GitHub runner, check that every payment ends with the expected outcome and that the six invariants hold; they do not show which recovery path each payment took. Checked by tests, not formally proven.
     cost: The orchestrator knows every step, so it is coupled to all of them.
     evidence:
       - label: PayFlow, ADR-0002 decision 2
