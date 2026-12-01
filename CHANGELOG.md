@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.0 (2026-12-02)
+
 - Generic engineering copy (hero, headline, summary, footer, Projects and Skills labels, contact body); Home order hero, strip, Projects, Experience, Skills, invariant field; Engineering decisions moved to About under Skills; "Run the demo" on the Settlement Lab and PayFlow pages links to the board on /projects and focuses its heading; resume download wiring (hero, About and footer, `download` attribute, `/resume/*` noindex and cached one hour), with the PDF held back until it passes the technical audit (006 T1 to T5).
 
 ## v1.2.0 (2026-11-29)
