@@ -9,24 +9,26 @@ locale: en
 # The headline may cycle once through `phrases` and must end on the last one within 5 s; screen readers
 # get `srSentence`. "Designed to": PayFlow's chaos runs are one run each and checked by tests, not formally proven, so no absolute claim.
 hero:
-  lead: I build payment systems designed to stay correct under
+  lead: I engineer distributed systems designed to stay correct
   phrases:
-    - concurrent load.
-    - duplicate delivery.
-    - broker outages.
-    - partial failure.
-  srSentence: I build payment systems designed to stay correct under partial failure.
-  support: I design the failure path first, then test the guarantee. PayFlow and Settlement Lab are two open source (MIT) systems.
+    - under concurrent load.
+    - when a message arrives twice.
+    - when a dependency goes down.
+    - under partial failure.
+  srSentence: I engineer distributed systems designed to stay correct under partial failure.
+  support: >-
+    Java, Spring Boot and event-driven microservices, from the API to the database. I design the failure path
+    first, then test the guarantee. PayFlow and Settlement Lab are two open source (MIT) systems I built end to end.
 # Home section labels (REQ-HOME-104) and their one-line introductions.
 sections:
-  selected: Selected systems
-  selectedIntro: Original work, open source (MIT).
+  selected: Projects
+  selectedIntro: Two open source (MIT) systems I designed, built and tested end to end.
   experience: Experience
   experienceIntro: Central banking payments now; cloud and applied-AI backends before that.
   decisions: Engineering decisions
   decisionsIntro: What I chose, what I turned down, and what the choice costs.
-  capabilities: Capabilities
-  capabilitiesIntro: Each one points to where it was used.
+  capabilities: Skills
+  capabilitiesIntro: Each one links to where I used it.
   contact: Contact
 # The invariant field (REQ-HOME-103): a simplified double-entry model, run in the browser. See docs/design/blueprint/KNOWN-ERRORS.md.
 field:
@@ -102,7 +104,7 @@ pages:
     body: The page you asked for does not exist or has moved.
     action: Go to the home page
 footer:
-  identity: Full stack Java engineer. Payments, concurrency and failure recovery.
+  identity: Full stack Java engineer. Distributed systems, concurrency and failure recovery.
   # Year of the copyright line, set here so the page never reads the clock.
   copyrightYear: 2026
   navLabel: Footer
@@ -115,7 +117,9 @@ footer:
 # Closing call to action, shown above the footer on every page.
 contact:
   heading: Building something that has to be right?
-  body: I'm glad to talk about payments, distributed systems and backend engineering roles.
+  body: >-
+    I'm open to backend and full stack engineering roles where reliability, scale and clean design matter,
+    in any industry.
 ui:
   skipLink: Skip to main content
   menu: Menu
@@ -137,6 +141,7 @@ ui:
   reason: Reason
   cost: Cost
   repoLink: Source code on GitHub
+  runDemo: Run the demo
   present: Present
   recognition: Recognition
   stack: Stack

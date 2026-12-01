@@ -3,14 +3,16 @@ import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
 import { ContentService } from '../../core/content/content.service';
 import { resolveSkills } from '../../core/content/evidence';
+import { DecisionsComponent } from './decisions.component';
 
 /**
- * About (REQ-ABOUT-101): photo when set, bio, and capabilities with evidence. A skill without resolvable
+ * About (REQ-ABOUT-101): photo when set, bio, skills with evidence, then engineering decisions
+ * (spec 006 REQ-HOME-201). A skill without resolvable
  * evidence is hidden. Education lives on Experience (REQ-EXP-101).
  */
 @Component({
   selector: 'sf-about-page',
-  imports: [RouterLink],
+  imports: [RouterLink, DecisionsComponent],
   templateUrl: './about-page.component.html',
   styleUrl: './about-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
