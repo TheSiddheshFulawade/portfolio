@@ -36,6 +36,11 @@
           <li>
             <a [href]="'mailto:' + profile.email">{{ profile.email }}</a>
           </li>
+          @if (profile.resume; as resume) {
+            <li>
+              <a [href]="resume.url" download>{{ resume.label }}</a>
+            </li>
+          }
         </ul>
       </div>
     </div>

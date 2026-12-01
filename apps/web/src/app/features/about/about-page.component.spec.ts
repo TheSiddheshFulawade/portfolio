@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import { ContentService } from '../../core/content/content.service';
 import { Photo, Profile, SkillGroup } from '../../core/content/content.types';
+import { homeContent } from '../../core/content/home-content';
 import { AboutPageComponent } from './about-page.component';
 
 interface Override {
@@ -156,6 +157,15 @@ describe('AboutPageComponent', () => {
     expect(body).toContain('ShownSkill');
     expect(body).not.toContain('EmptyEvidenceSkill');
     expect(body).not.toContain('DanglingEvidenceSkill');
+  });
+
+  it('REQ-HOME-201 shows the engineering decisions after Skills', async () => {
+    await setup();
+    const sections = homeContent.sections;
+    const skills = screen.getByRole('region', { name: sections['capabilities'] });
+    const decs = screen.getByRole('region', { name: sections['decisions'] });
+
+    expect(skills.compareDocumentPosition(decs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('REQ-PAGE-008 links to the resume when the profile has one', async () => {

@@ -12,6 +12,13 @@
           <a [href]="project.repo" rel="noopener">{{ ui['repoLink'] }}</a>
         }
       </div>
+      @if (project.simulation) {
+        <!-- Spec 006 REQ-PROJ-201: the board lives on /projects. A plain link (full load) so the prerendered
+             boards are laid out before the browser scrolls to the anchor; RouteFocus then focuses the heading. -->
+        <p class="demo-act">
+          <a class="btn solid" [href]="'/projects#demo-' + project.id">{{ ui['runDemo'] }}</a>
+        </p>
+      }
       <ul class="stack" [attr.aria-label]="ui['stack']">
         @for (tech of project.stack; track tech) {
           <li>{{ tech }}</li>

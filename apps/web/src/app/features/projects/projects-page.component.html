@@ -21,12 +21,20 @@
     </div>
     @switch (project.simulation) {
       @case ('saga') {
-        @defer (on idle; hydrate on viewport) {
-          <sf-saga-board />
-        }
+        <!-- Spec 006 REQ-PROJ-201: the project page's "Run the demo" link targets this anchor. -->
+        <div class="demo" [id]="'demo-' + project.id" data-focus="heading">
+          @defer (on idle; hydrate on viewport) {
+            <sf-saga-board />
+          }
+        </div>
       }
       @case ('settlement') {
-        <section class="lab" aria-labelledby="lab-title">
+        <section
+          class="lab"
+          [id]="'demo-' + project.id"
+          data-focus="heading"
+          aria-labelledby="lab-title"
+        >
           <h2 id="lab-title">{{ lab.heading }}</h2>
           @defer (on idle; hydrate on viewport) {
             <sf-settlement-board />

@@ -22,7 +22,7 @@
       </a>
       <a class="btn" routerLink="/experience">{{ ui['readExperience'] }}</a>
       @if (profile.resume; as resume) {
-        <a class="btn" [href]="resume.url">{{ resume.label }}</a>
+        <a class="btn" [href]="resume.url" download>{{ resume.label }}</a>
       }
     </div>
     <p class="where">
@@ -105,9 +105,9 @@
 </div>
 
 @defer (on idle; hydrate on viewport) {
-  <sf-invariant-field />
+  <sf-home-details />
 }
 
 @defer (on idle; hydrate on viewport) {
-  <sf-home-details />
+  <sf-invariant-field />
 }

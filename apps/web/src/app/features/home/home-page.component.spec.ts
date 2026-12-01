@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { ContentService } from '../../core/content/content.service';
 import { Profile } from '../../core/content/content.types';
-import { decisions, homeContent } from '../../core/content/home-content';
+import { homeContent } from '../../core/content/home-content';
 import { formatMonthRange } from '../../shared/format/month';
 import { HomePageComponent } from './home-page.component';
 
@@ -699,46 +699,23 @@ describe('HomePageComponent', () => {
     });
   });
 
-  describe('engineering decisions (REQ-HOME-105)', () => {
-    it('REQ-HOME-105 each decision shows title, choice, rejected option, reason, cost and evidence links', async () => {
-      const { content } = await setup();
-      const ui = { ...content.site.ui, ...homeContent.ui };
-      const section = region(homeContent.sections['decisions']);
-
-      expect(decisions.length).toBeGreaterThan(0);
-      for (const d of decisions) {
-        const heading = within(section).getByRole('heading', { name: d.title });
-        const item = heading.closest('li, article') as HTMLElement;
-        expect(item, `${d.title} sits in its own list item or article`).not.toBeNull();
-        const text = norm(item.textContent);
-
-        for (const [label, value] of [
-          [ui['chosen'], d.choice],
-          [ui['rejected'], d.rejected],
-          [ui['reason'], d.reason],
-          [ui['cost'], d.cost],
-        ]) {
-          expect(text, `${d.title}: label ${label}`).toContain(label);
-          expect(text, `${d.title}: ${label} text`).toContain(norm(value));
-        }
-        expect(text).toContain(ui['evidence']);
-        for (const e of d.evidence) {
-          const link = within(item).getByRole('link', { name: e.label });
-          if (e.url) expect(link.getAttribute('href')).toBe(e.url);
-          else expect(link.getAttribute('href')).toBeTruthy();
-        }
-      }
-      expect(norm(section.textContent)).toContain(homeContent.sections['decisionsIntro']);
-    });
-
-    it('REQ-HOME-105 decisions appear in content order, each once', async () => {
+  describe('section order (spec 006 REQ-HOME-201)', () => {
+    it('REQ-HOME-201 shows Projects, Experience, Skills, then the invariant field; no decisions', async () => {
       await setup();
-      const section = region(homeContent.sections['decisions']);
-      const titles = within(section)
-        .getAllByRole('heading', { level: 3 })
-        .map((h) => norm(h.textContent));
-
-      expect(titles).toEqual(decisions.map((d) => d.title));
+      const names = [
+        homeContent.sections['selected'],
+        homeContent.sections['experience'],
+        homeContent.sections['capabilities'],
+        fieldCopy().heading,
+      ];
+      const tops = names.map((n) => region(n));
+      for (let i = 1; i < tops.length; i++) {
+        expect(
+          tops[i - 1].compareDocumentPosition(tops[i]) & Node.DOCUMENT_POSITION_FOLLOWING,
+          `${names[i - 1]} before ${names[i]}`,
+        ).toBeTruthy();
+      }
+      expect(screen.queryByRole('region', { name: homeContent.sections['decisions'] })).toBeNull();
     });
   });
 

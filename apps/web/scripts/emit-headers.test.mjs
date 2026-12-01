@@ -59,6 +59,11 @@ test('REQ-SEC-001 main writes _headers covering every inline block on every page
   rmSync(dir, { recursive: true, force: true });
 
   assert.equal(code, 0);
+  // Spec 006 REQ-RES-002: the resume is noindex and cached for one hour.
+  assert.deepEqual(parsed['/resume/*'], {
+    'X-Robots-Tag': 'noindex',
+    'Cache-Control': 'public, max-age=3600',
+  });
   const csp = parsed['/*']['Content-Security-Policy'];
   for (const hash of [
     sha('window.boot(1);'),
