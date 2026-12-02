@@ -54,6 +54,9 @@
               <h3>{{ role.title }}</h3>
               <p class="sub">{{ role.location }}</p>
               <p>{{ role.summary }}</p>
+              @if (role.recognition) {
+                <p class="sub">{{ role.recognition }}</p>
+              }
               <div class="side">
                 <span>{{ role.dates }}</span>
               </div>

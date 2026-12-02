@@ -36,7 +36,7 @@ email: hello@siddheshfulawade.com
 # Resume (spec 006 REQ-RES-001). Published on the user's explicit approval of this exact file on 2 Dec 2026, over the open
 # technical-audit findings in .cache/accuracy/006-technical.md (R1 to R10), including the phone number and personal email in it.
 resume:
-  label: Download resume (PDF, 220 KB)
+  label: Download resume (PDF, 221 KB)
   url: /resume/Siddhesh-Fulawade-Resume.pdf
 links:
   - id: github

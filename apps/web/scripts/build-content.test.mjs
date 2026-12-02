@@ -1411,6 +1411,33 @@ test('REQ-HOME-104 homeSummary is optional, kept when present, and must not be e
   assert.match(joined(bad.errors), /homeSummary/);
 });
 
+// --- experience.homeRecognition: one award line on Home, text only (006 T10) ----------------------
+test('006-T10 homeRecognition is optional, kept when present, must not be empty and names no employer', async () => {
+  const { content, errors } = await buildContent({ contentDir: REAL });
+  assert.deepEqual(errors, []);
+  const rebit = content.experience.find((r) => r.id === '2024-11-rebit');
+  assert.equal(rebit.homeRecognition, 'Rising Star Award, September 2025');
+  assert.ok(
+    rebit.recognition.includes(
+      'Rising Star Award, ReBIT, September 2025, in recognition of performance and commitment.',
+    ),
+  );
+  for (const role of content.experience) {
+    if (role.homeRecognition === undefined) continue;
+    assert.doesNotMatch(
+      role.homeRecognition,
+      /ReBIT|Reserve Bank|RBI|e-?Kuber|Lumu|IIT Bombay|NanoBios/i,
+    );
+  }
+
+  const empty = withContent((d) =>
+    editYaml(d, 'experience/2024-11-rebit.yaml', (y) => (y.homeRecognition = '')),
+  );
+  const bad = await buildContent({ contentDir: empty.dir });
+  empty.done();
+  assert.match(joined(bad.errors), /homeRecognition/);
+});
+
 // --- RD-09 O-31: which simulation a project shows is front matter, not a template switch on the id -----------------
 test('REQ-PROJ-101 a project names its simulation: saga or settlement; anything else fails', async () => {
   const saga = withPayflow({ simulation: 'saga' });
