@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.2 (2026-12-02)
+
 - Rising Star Award (September 2025), text only: in the ReBIT recognition on Experience and as one line in the Home experience summary, with a new optional `homeRecognition` field (006 T10).
 - Resume PDF replaced with the corrected version (PDF, 221 KB), published with contact details and employer project details on the user's explicit approval of 2 Dec.
 
