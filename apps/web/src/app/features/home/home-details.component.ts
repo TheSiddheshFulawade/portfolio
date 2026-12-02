@@ -30,6 +30,7 @@ export class HomeDetailsComponent {
     title: role.title,
     location: role.location,
     summary: role.homeSummary ?? role.summary,
+    recognition: role.homeRecognition,
     dates: formatMonthRange(role.start, role.end, this.ui['present'], this.content.site.locale),
   }));
 

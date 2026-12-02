@@ -16,6 +16,8 @@ summary: >-
   payment modules.
 # Shown on Home instead of `summary`: Home names no employer or system (REQ-HOME-104).
 homeSummary: Contributor to a central bank's next-generation core banking solution, on RTGS and NEFT payment modules.
+# Shown on Home under the summary (006 T10, text only, no employer name).
+homeRecognition: Rising Star Award, September 2025
 highlights:
   - theme: Transaction processing
     items:
@@ -33,7 +35,7 @@ highlights:
     items:
       - Led end-to-end deployments on OpenShift with Docker and Jenkins, cutting deployment time by 40%.
 recognition:
-  - Rising Star Award at ReBIT for contributions to the RTGS module of e-Kuber 3.0.
+  - Rising Star Award, ReBIT, September 2025, in recognition of performance and commitment.
 stack:
   [
     Java,

@@ -144,6 +144,8 @@ export interface Experience extends Shared {
   summary: string;
   /** Shown on Home instead of `summary` when set, so Home names no employer or system. */
   homeSummary?: string;
+  /** One short award line Home shows under the summary, with no employer name (006 T10). */
+  homeRecognition?: string;
   highlights: ThemedHighlights[];
   recognition?: string[];
   stack: string[];

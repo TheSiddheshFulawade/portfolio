@@ -696,6 +696,8 @@ describe('HomePageComponent', () => {
         expect(norm(section.textContent)).toContain(dates);
         expect(norm(section.textContent)).toContain(role.location);
         expect(within(section).getByText(role.homeSummary ?? role.summary)).toBeTruthy();
+        if (role.homeRecognition)
+          expect(within(section).getByText(role.homeRecognition)).toBeTruthy();
       }
       expect(
         within(section)
