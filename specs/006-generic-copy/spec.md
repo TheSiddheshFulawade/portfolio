@@ -45,12 +45,16 @@ Approved by the user on 2026-12-01 (the session prompt is the spec). Phase 1 shi
 - [x] T3 [web] "Run the demo" links and board anchors (REQ-PROJ-201).
 - [x] T4 [web] Resume download, `_headers` rule, smoke test (REQ-RES-001, 002). The PDF itself is held back: technical-auditor
       found wrong claims in it (.cache/accuracy/006-technical.md R1 to R10); the links appear once `profile.resume` is set.
+      2 Dec: the user approved publishing this exact PDF as it is, over findings R1 to R10 (including the employer throughput
+      figure, and the phone number and personal email in the PDF). Published in v1.3.1.
 - [x] T5 [docs] Email: no change (REQ-MAIL-001).
-- [ ] T6 [release] PR, ui-reviewer once, /release v1.3.0, production check.
+- [x] T6 [release] PR, ui-reviewer once, /release v1.3.0, production check.
 
 ## 3. Tasks (phase 2 → v1.3.1, branch feature/006-layout-polish)
 
-- [ ] T7 [web] First screen "at a glance" (content/ data only).
-- [ ] T8 [web] Long model notes collapse into native `<details>`; text unchanged and prerendered.
-- [ ] T9 [web] Settlement Lab board grid without empty space; spacing pass with design tokens; CLS ≤ 0.05.
+- [x] T7 [web] First screen "at a glance" (content/ data only).
+- [x] T8 [web] Long model notes collapse into native `<details>`; text unchanged and prerendered.
+- [x] T9 [web] Settlement Lab board grid without empty space; spacing pass with design tokens; CLS ≤ 0.05.
 - [ ] T10 [web] Rising Star Award row with a thumbnail and a native `<dialog>`; only images from `.cache/award/`.
+      Skipped 2 Dec: the image in `.cache/award/` shows the employer logo and a third party's name and signature
+      (constitution: no employer logos). Waiting on an edited image.

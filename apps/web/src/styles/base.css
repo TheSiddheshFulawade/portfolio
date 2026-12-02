@@ -617,3 +617,26 @@ sf-site-header {
   height: clamp(11rem, 28vw, 17rem);
   touch-action: pan-y;
 }
+
+/* Native disclosure for long model notes (spec 006 T8): the summary is a real button for keyboard and screen readers. */
+.fold > summary {
+  /* Keeps the native disclosure triangle; 10px + 24px line + 10px = a 44px target. */
+  padding-block: 10px;
+  line-height: 24px;
+  width: fit-content;
+  color: var(--text-strong);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fold > summary:hover {
+  color: var(--accent);
+}
+
+.fold[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+.fold > p + p {
+  margin-top: var(--space-2);
+}

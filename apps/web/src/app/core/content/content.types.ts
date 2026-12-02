@@ -295,6 +295,8 @@ export interface LabContent {
     label: string;
     lead: string;
     notes: string[];
+    /** Spec 006 T8: summary of the collapsed notes. */
+    aboutModel?: string;
     chartCaption: string;
     chartEmpty: string;
     logEmpty: string;
@@ -338,6 +340,9 @@ export interface SagaContent {
     lead: string;
     notes: string[];
     reversed: string;
+    /** Spec 006 T8: summaries of the collapsed notes and REVERSED note. */
+    aboutModel?: string;
+    reversedSummary?: string;
     controls: Texts;
     scenarios: Texts;
     fields: Texts;

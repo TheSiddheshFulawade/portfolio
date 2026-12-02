@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.3.1 (2026-12-02)
+
+- Resume published on the user's explicit approval: download (PDF, 220 KB) in the Home hero, About, Contact and the footer; `/resume/*` noindex, cached one hour (006 REQ-RES-001).
+
+- Home first screen "at a glance": name, role, location, current role (no employer), six key skills, both projects as compact cards, GitHub, LinkedIn and Contact buttons (resume button when configured); smaller hero headline cap (006 T7).
+- Board notes collapse into native <details> ("About this model", "What REVERSED means"), text unchanged and prerendered (006 T8).
+- Settlement Lab board: step log beside the verdict under the flow column on desktop, filling its row (no blank area); worker cards and the status box keep one height through a run (CLS 0.24 to 0.005 at 1440 px); 44 px note summaries; Home avatar 6rem on phones (006 T9).
+- Fix: modulepreload hrefs are root-absolute, so Cloudflare Early Hints no longer request /projects/…/chunk-*.js (404s in the console since v1.2.0).
+
 ## v1.3.0 (2026-12-02)
 
 - Generic engineering copy (hero, headline, summary, footer, Projects and Skills labels, contact body); Home order hero, strip, Projects, Experience, Skills, invariant field; Engineering decisions moved to About under Skills; "Run the demo" on the Settlement Lab and PayFlow pages links to the board on /projects and focuses its heading; resume download wiring (hero, About and footer, `download` attribute, `/resume/*` noindex and cached one hour), with the PDF held back until it passes the technical audit (006 T1 to T5).

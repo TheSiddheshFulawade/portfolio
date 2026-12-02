@@ -234,13 +234,37 @@ describe('HomePageComponent', () => {
       expect(container.querySelector('a[href*="resume.pdf"]')).toBeNull();
     });
 
-    it('REQ-HOME-104 the hero links to the systems and to the experience pages', async () => {
-      await setup();
-      const hrefs = (name: string) =>
-        screen.getAllByRole('link', { name }).map((a) => a.getAttribute('href'));
+    it('spec 006 T7 the first screen shows name, role, location, current role, key skills, both projects and the contact buttons', async () => {
+      const { content, container } = await setup();
+      const hero = container.querySelector('section.hero') as HTMLElement;
+      const text = norm(hero.textContent);
+      const now = [...content.experience].sort((a, b) => b.start.localeCompare(a.start))[0];
 
-      expect(hrefs(homeContent.ui['seeSystems'])).toContain('/projects');
-      expect(hrefs(homeContent.ui['readExperience'])).toContain('/experience');
+      expect(text).toContain(content.profile.name);
+      expect(text).toContain(content.profile.headline);
+      expect(text).toContain(content.profile.location);
+      expect(text).toContain(now.title);
+      expect(text).not.toContain(now.company);
+      const skills = hero.querySelectorAll('.glance .skills li');
+      expect(skills.length).toBeGreaterThanOrEqual(4);
+      expect(skills.length).toBeLessThanOrEqual(6);
+      for (const p of content.featuredProjects) {
+        expect(
+          within(hero)
+            .getByRole('link', { name: new RegExp(p.title) })
+            .getAttribute('href'),
+        ).toBe(`/projects/${p.id}`);
+      }
+      for (const link of content.profile.links) {
+        expect(within(hero).getByRole('link', { name: link.label }).getAttribute('href')).toBe(
+          link.url,
+        );
+      }
+      expect(
+        within(hero)
+          .getByRole('link', { name: homeContent.ui['glanceContact'] })
+          .getAttribute('href'),
+      ).toBe('/contact');
     });
   });
 

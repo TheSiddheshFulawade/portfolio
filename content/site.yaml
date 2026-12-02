@@ -142,6 +142,11 @@ ui:
   cost: Cost
   repoLink: Source code on GitHub
   runDemo: Run the demo
+  # Home first screen "at a glance" (spec 006 T7).
+  glanceLocation: Based in
+  glanceNow: Now
+  glanceSkills: Key skills
+  glanceContact: Contact
   present: Present
   recognition: Recognition
   stack: Stack

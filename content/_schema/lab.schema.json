@@ -44,6 +44,7 @@
         "lead": { "$ref": "#/definitions/text" },
         "chartCaption": { "$ref": "#/definitions/text" },
         "chartEmpty": { "$ref": "#/definitions/text" },
+        "aboutModel": { "$ref": "#/definitions/text" },
         "logEmpty": { "$ref": "#/definitions/text" },
         "notes": {
           "type": "array",
@@ -72,7 +73,14 @@
         },
         "status": {
           "type": "object",
-          "required": ["idle", "running", "done", "deadlock", "timeout", "noDeadlock"],
+          "required": [
+            "idle",
+            "running",
+            "done",
+            "deadlock",
+            "timeout",
+            "noDeadlock"
+          ],
           "additionalProperties": { "$ref": "#/definitions/text" }
         },
         "invariants": {

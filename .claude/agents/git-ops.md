@@ -14,6 +14,8 @@ merge commit and push the tag. Branch names: `feature/<spec>-<task>-<slug>`, `fi
 1. Check: on a work branch, tree clean. If HEAD is not the SHA the master gave, run `npm run verify` first.
 2. Leak check: `git diff --stat origin/<base>...HEAD` must not include `docs/private/`, any `*.pdf` under
    `apps/web/public` or `content/` (resume), `.env*`, keys. If it does, stop and report.
+   One exception, approved by the user on 2 Dec 2026 (spec 006 REQ-RES-001): `apps/web/public/resume/Siddhesh-Fulawade-Resume.pdf`
+   may be in the diff. Any other PDF, or a new PDF path, still stops you.
 3. Commit (Conventional Commits, task id in the subject, `Co-Authored-By` trailer). Push: `git push -u origin <branch>`.
 4. PR: `gh pr create --base <base>`. Body: what and why, spec task and REQ ids, tests, risks, and the
    Claude Code attribution line. If a PR exists for the branch, update it.
