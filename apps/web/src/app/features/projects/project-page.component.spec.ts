@@ -57,6 +57,22 @@ describe('ProjectPageComponent', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Page not found');
   });
 
+  for (const id of ['settlement-lab', 'payflow']) {
+    it(`REQ-PROJ-201 ${id} has a "Run the demo" link to its board on /projects`, async () => {
+      const { screen } = await open(`/projects/${id}`);
+
+      expect(screen.getByRole('link', { name: 'Run the demo' }).getAttribute('href')).toBe(
+        `/projects#demo-${id}`,
+      );
+    });
+  }
+
+  it('REQ-PROJ-201 a project without a simulation has no demo link', async () => {
+    const { screen } = await open('/projects/pennywise');
+
+    expect(screen.queryByRole('link', { name: 'Run the demo' })).toBeNull();
+  });
+
   it('REQ-PAGE-004 links back to all projects', async () => {
     const { screen } = await open('/projects/pennywise');
 

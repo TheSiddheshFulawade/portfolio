@@ -26,7 +26,7 @@
     }
     @if (profile.resume; as resume) {
       <p class="acts">
-        <a class="btn" [href]="resume.url">{{ resume.label }}</a>
+        <a class="btn" [href]="resume.url" download>{{ resume.label }}</a>
       </p>
     }
   </div>
@@ -67,3 +67,5 @@
     }
   </div>
 </section>
+
+<sf-decisions />

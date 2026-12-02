@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v1.3.0 (2026-12-02)
+
+- Generic engineering copy (hero, headline, summary, footer, Projects and Skills labels, contact body); Home order hero, strip, Projects, Experience, Skills, invariant field; Engineering decisions moved to About under Skills; "Run the demo" on the Settlement Lab and PayFlow pages links to the board on /projects and focuses its heading; resume download wiring (hero, About and footer, `download` attribute, `/resume/*` noindex and cached one hour), with the PDF held back until it passes the technical audit (006 T1 to T5).
+
 ## v1.2.0 (2026-11-29)
 
 - v1.2.0 perf gate: project and note prose kept from the prerender through hydration (`@defer (hydrate never)`, PayFlow LCP 5.1 s to 0.9 s on Slow 4G locally); Home portrait `fetchpriority=high`, IBM Plex Sans 400/500 preloaded, below-the-fold Home bands deferred (Home JS 123,538 to 115,435 B gzip -9); per-route JS budget e2e. Release audit copy fixes: PayFlow owner check trusts the Kafka requester (known limit), Kafka/Hazelcast binding, chaos runs per machine, C-69/C-70 sources, C-73 (005 RD-10).

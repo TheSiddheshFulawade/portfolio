@@ -935,3 +935,62 @@ test('REQ-HOME-102 the moving strip causes no layout shift', async ({ page }) =>
     0,
   );
 });
+
+// ---- Spec 006 (REQ-RES-001, REQ-HOME-201, REQ-PROJ-201) -------------------------------------------------
+
+test('REQ-RES-001 the resume downloads from the hero and footer as a PDF', async ({
+  page,
+  request,
+}) => {
+  const resume = (content.profile as unknown as { resume?: { url: string; label: string } }).resume;
+  test.skip(!resume, 'profile.resume is held back until the PDF passes the technical audit');
+  if (!resume) return;
+  const res = await request.get(resume.url);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toBe('application/pdf');
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const links = page.locator(`a[href="${resume.url}"][download]`);
+  await expect(
+    page.locator('section.hero').locator(`a[href="${resume.url}"][download]`),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole('contentinfo').locator(`a[href="${resume.url}"][download]`),
+  ).toHaveCount(1);
+  await expect(page.locator('header nav').locator(`a[href="${resume.url}"]`)).toHaveCount(0);
+  expect(await links.count()).toBeGreaterThanOrEqual(2);
+});
+
+test('REQ-HOME-201 Home shows Projects, Experience, Skills, then the invariant field; Decisions sit on About', async ({
+  page,
+}) => {
+  const sections = home.sections as Record<string, string>;
+  const field = (home.field as { heading: string }).heading;
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const names = [sections['selected'], sections['experience'], sections['capabilities'], field];
+  const tops: number[] = [];
+  for (const name of names) {
+    const heading = page.getByRole('heading', { level: 2, name, exact: true });
+    await expect(heading, name).toHaveCount(1);
+    tops.push((await heading.boundingBox())!.y);
+  }
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+  await expect(page.getByRole('heading', { name: sections['decisions'] })).toHaveCount(0);
+
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('heading', { level: 2, name: sections['decisions'] })).toHaveCount(1);
+});
+
+for (const id of ['settlement-lab', 'payflow']) {
+  test(`REQ-PROJ-201 "Run the demo" on /projects/${id} jumps to its board and focuses the heading`, async ({
+    page,
+  }) => {
+    await page.goto(`/projects/${id}`, { waitUntil: 'networkidle' });
+    await page.getByRole('link', { name: content.site.ui['runDemo'] }).click();
+
+    await expect(page).toHaveURL(new RegExp(`/projects#demo-${id}$`));
+    const focused = page.locator(`#demo-${id} :is(h2, h3):focus`);
+    await expect(focused).toHaveCount(1);
+    await expect(focused).toBeInViewport();
+  });
+}

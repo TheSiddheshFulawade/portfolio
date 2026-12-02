@@ -174,7 +174,7 @@ test('REQ-CONTENT-005 phone numbers and other email addresses are rejected', asy
 test('REQ-CONTENT-005 employer names outside the Experience page are rejected', async () => {
   const c = withContent((d) =>
     edit(d, 'profile.yaml', (s) =>
-      s.replace('I build payment software', 'I build payment software at ReBIT'),
+      s.replace('I build backend systems', 'I build backend systems at ReBIT'),
     ),
   );
 
@@ -306,8 +306,8 @@ test('REQ-NOTE-002 published notes appear in the navigation and the sitemap', as
   assert.match(sitemapXml(content), /\/notes\/<\/loc>[\s\S]*\/notes\/exactly-once\/<\/loc>/);
 });
 
-// The shipped profile has no resume (v1), so these tests add one.
-const withResume = (s) => `${s.trimEnd()}
+// The shipped profile has a resume since spec 006; these tests replace it with a known one.
+const withResume = (s) => `${dropResume(s).trimEnd()}
 resume:
   label: Resume (PDF)
   url: /resume.pdf
@@ -1209,7 +1209,7 @@ test('REQ-UI-105 a source of 60 KB or more fails, one just under passes', async 
 
 // --- disclosure: work-history names stay inside content/experience ---------------------------
 const profileWith = (text) =>
-  withContent((d) => edit(d, 'profile.yaml', (s) => s.replace('I build payment software', text)));
+  withContent((d) => edit(d, 'profile.yaml', (s) => s.replace('I build backend systems', text)));
 
 test('REQ-CONTENT-005 every employer or institute from the work history is rejected outside Experience', async () => {
   for (const name of [
@@ -1221,7 +1221,7 @@ test('REQ-CONTENT-005 every employer or institute from the work history is rejec
     'NanoBios',
     'Lumu',
   ]) {
-    const c = profileWith(`I worked with ${name} and I build payment software`);
+    const c = profileWith(`I worked with ${name} and I build backend systems`);
     const { errors } = await buildContent({ contentDir: c.dir });
     c.done();
     assert.match(joined(errors), /profile\.yaml: .*employer name/, name);
@@ -1247,7 +1247,7 @@ test('REQ-CONTENT-005 a company named in content/experience becomes a banned wor
     const c = withContent((d) => {
       editYaml(d, 'experience/2024-07-lumu.yaml', (y) => (y.company = 'Zorblax Systems (ZBX)'));
       edit(d, 'profile.yaml', (s) =>
-        s.replace('I build payment software', `${text} I build payment software`),
+        s.replace('I build backend systems', `${text} I build backend systems`),
       );
     });
     const { errors } = await buildContent({ contentDir: c.dir });

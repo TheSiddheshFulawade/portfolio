@@ -3,7 +3,7 @@ id: profile
 published: true
 updated: 2026-11-24
 name: Siddhesh Fulawade
-headline: Full stack Java engineer · payments and distributed systems
+headline: Full stack Java engineer · distributed systems and resilient backends
 location: Navi Mumbai, India
 photo:
   src: /img/portrait.jpg
@@ -16,9 +16,9 @@ photo:
     - src: /img/portrait.webp
       type: image/webp
 summary: >-
-  I build payment software that has to stay correct under load: Spring Boot microservices for
-  ISO 20022 messages, Kafka and IBM MQ pipelines, and thread-safe transaction processing in
-  central banking payment systems. I design the failure path first, then test the guarantee.
+  I build backend systems that have to stay correct under load and failure: Spring Boot
+  microservices, event-driven pipelines on Kafka and IBM MQ, and thread-safe transaction processing.
+  Today that is central bank payment systems. I design the failure path first, then test the guarantee.
 bio:
   - >-
     I am a full stack Java engineer working on central banking payment systems. My day-to-day is
@@ -30,9 +30,12 @@ bio:
     silent. Settlement Lab and PayFlow, my open source (MIT) projects, are where I test those ideas, with
     property-based and stress tests.
   - >-
-    Before payments, I built backends for a Finland-based news startup (Azure Functions, vector
+    Before that, I built backends for a Finland-based news startup (Azure Functions, vector
     search, GPT summaries) and for four med-tech research projects at a university lab.
 email: hello@siddheshfulawade.com
+# Resume (spec 006 REQ-RES-001): held back until the PDF passes technical-auditor (.cache/accuracy/006-technical.md).
+# To publish: put the PDF at apps/web/public/resume/Siddhesh-Fulawade-Resume.pdf and add
+#   resume: { label: "Download resume (PDF, NNN KB)", url: /resume/Siddhesh-Fulawade-Resume.pdf }
 links:
   - id: github
     label: GitHub

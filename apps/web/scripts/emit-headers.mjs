@@ -62,6 +62,15 @@ export function buildHeaders({ scripts, styles }) {
   };
 }
 
+/**
+ * Spec 006 REQ-RES-002: the resume PDF is not indexed and is cached for one hour only. Cloudflare Pages applies
+ * every matching rule, so these headers are added to the catch-all set.
+ */
+export const RESUME_RULE = {
+  path: '/resume/*',
+  headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=3600' },
+};
+
 /** Cloudflare Pages `_headers` text: a path pattern, then indented `Name: value` lines. */
 export function formatHeaders(headers) {
   const lines = Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`);
@@ -125,7 +134,10 @@ export function main(
       return 1;
     }
   }
-  writeFileSync(join(browser, '_headers'), formatHeaders(headers));
+  writeFileSync(
+    join(browser, '_headers'),
+    formatHeaders(headers) + formatHeaders(RESUME_RULE.headers).replace('/*', RESUME_RULE.path),
+  );
   log(
     `emit-headers: ok (${new Set(scripts).size} script and ${new Set(styles).size} style hashes)`,
   );
