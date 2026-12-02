@@ -40,6 +40,9 @@
                   <li>{{ item }}</li>
                 }
               </ul>
+              @if (role.award; as award) {
+                <sf-award class="award" [award]="award" />
+              }
             </div>
           }
         </div>

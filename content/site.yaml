@@ -149,6 +149,10 @@ ui:
   glanceContact: Contact
   present: Present
   recognition: Recognition
+  awardClose: Close
+  awardPrevious: Previous
+  awardNext: Next
+  awardOf: of
   stack: Stack
   evidence: Evidence
   thisSite: This site's source

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { SeoService } from '../../core/seo/seo.service';
 import { ContentService } from '../../core/content/content.service';
 import { formatMonthRange } from '../../shared/format/month';
+import { AwardComponent } from '../../shared/ui/award.component';
 
 /**
  * Experience (REQ-EXP-101): every role in full (label rail plus detail column), then education, certifications
@@ -9,6 +10,7 @@ import { formatMonthRange } from '../../shared/format/month';
  */
 @Component({
   selector: 'sf-experience-page',
+  imports: [AwardComponent],
   templateUrl: './experience-page.component.html',
   styleUrl: './experience-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

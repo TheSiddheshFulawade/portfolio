@@ -994,3 +994,27 @@ for (const id of ['settlement-lab', 'payflow']) {
     await expect(focused).toBeInViewport();
   });
 }
+
+test('006-T11 the award lightbox opens and closes on X, Esc and the backdrop', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/experience');
+  const trigger = page.getByRole('button', { name: /View award/ });
+  const dialog = page.locator('dialog.lightbox');
+
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await expect(page.getByAltText('Rising Star Award certificate, September 2025')).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await page.mouse.click(4, 4);
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});

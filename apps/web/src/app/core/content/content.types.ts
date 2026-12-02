@@ -108,6 +108,18 @@ export interface Photo {
   sources?: { src: string; type: 'image/avif' | 'image/webp' }[];
 }
 
+/** A lightbox slide: a photo with a caption (006 T11). */
+export interface AwardSlide extends Photo {
+  caption: string;
+}
+
+export interface Award {
+  label: string;
+  action: string;
+  thumb: Photo;
+  slides: AwardSlide[];
+}
+
 export interface Profile {
   name: string;
   headline: string;
@@ -144,8 +156,8 @@ export interface Experience extends Shared {
   summary: string;
   /** Shown on Home instead of `summary` when set, so Home names no employer or system. */
   homeSummary?: string;
-  /** One short award line Home shows under the summary, with no employer name (006 T10). */
-  homeRecognition?: string;
+  /** Award thumbnail and lightbox slides, shown on Home and Experience (006 T11). Names no employer. */
+  award?: Award;
   highlights: ThemedHighlights[];
   recognition?: string[];
   stack: string[];

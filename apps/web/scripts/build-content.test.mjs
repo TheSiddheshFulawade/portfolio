@@ -1411,31 +1411,49 @@ test('REQ-HOME-104 homeSummary is optional, kept when present, and must not be e
   assert.match(joined(bad.errors), /homeSummary/);
 });
 
-// --- experience.homeRecognition: one award line on Home, text only (006 T10) ----------------------
-test('006-T10 homeRecognition is optional, kept when present, must not be empty and names no employer', async () => {
+// --- experience.award: thumbnail and lightbox slides (006 T11), dated resume file (006 T12) ----------
+test('006-T11 the ReBIT award has a thumbnail and one slide whose files exist, and its text names no employer', async () => {
   const { content, errors } = await buildContent({ contentDir: REAL });
   assert.deepEqual(errors, []);
-  const rebit = content.experience.find((r) => r.id === '2024-11-rebit');
-  assert.equal(rebit.homeRecognition, 'Rising Star Award, September 2025');
-  assert.ok(
-    rebit.recognition.includes(
-      'Rising Star Award, ReBIT, September 2025, in recognition of performance and commitment.',
+  const award = content.experience.find((r) => r.id === '2024-11-rebit').award;
+  assert.equal(award.label, 'Rising Star Award · September 2025');
+  assert.deepEqual(
+    award.slides.map((s) => s.alt),
+    ['Rising Star Award certificate, September 2025'],
+  );
+  for (const img of [award.thumb, ...award.slides]) {
+    for (const src of [img.src, ...img.sources.map((s) => s.src)]) {
+      assert.ok(existsSync(join(REAL, '..', 'apps/web/public', src)), src);
+    }
+  }
+  const text = [award.label, award.action, ...award.slides.flatMap((s) => [s.alt, s.caption])].join(
+    ' ',
+  );
+  assert.doesNotMatch(text, /ReBIT|Reserve Bank|RBI|e-?Kuber/i);
+});
+
+test('006-T11 an award without slides fails', async () => {
+  const bad = withContent((d) =>
+    editYaml(d, 'experience/2024-11-rebit.yaml', (y) => (y.award.slides = [])),
+  );
+  const r = await buildContent({ contentDir: bad.dir });
+  bad.done();
+  assert.match(joined(r.errors), /award/);
+});
+
+test('006-T12 the resume link points at a dated file that exists, and the old path redirects to it', async () => {
+  const { content } = await buildContent({ contentDir: REAL });
+  const url = content.profile.resume.url;
+  assert.match(url, /^\/resume\/Siddhesh-Fulawade-Resume-\d{4}-\d{2}-\d{2}\.pdf$/);
+  assert.ok(existsSync(join(REAL, '..', 'apps/web/public', url)));
+  const redirects = readFileSync(join(REAL, '..', 'apps/web/public/_redirects'), 'utf8');
+  assert.match(
+    redirects,
+    new RegExp(
+      '^/resume/Siddhesh-Fulawade-Resume\.pdf ' + url.replaceAll('.', '\.') + ' 301$',
+      'm',
     ),
   );
-  for (const role of content.experience) {
-    if (role.homeRecognition === undefined) continue;
-    assert.doesNotMatch(
-      role.homeRecognition,
-      /ReBIT|Reserve Bank|RBI|e-?Kuber|Lumu|IIT Bombay|NanoBios/i,
-    );
-  }
-
-  const empty = withContent((d) =>
-    editYaml(d, 'experience/2024-11-rebit.yaml', (y) => (y.homeRecognition = '')),
-  );
-  const bad = await buildContent({ contentDir: empty.dir });
-  empty.done();
-  assert.match(joined(bad.errors), /homeRecognition/);
 });
 
 // --- RD-09 O-31: which simulation a project shows is front matter, not a template switch on the id -----------------
