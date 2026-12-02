@@ -56,14 +56,6 @@ award:
       sources:
         - { src: /img/award/certificate.avif, type: image/avif }
         - { src: /img/award/certificate.webp, type: image/webp }
-    - src: /img/award/ceremony.jpg
-      alt: Siddhesh receiving the Rising Star Award
-      caption: Receiving the Rising Star Award at the ceremony.
-      width: 800
-      height: 1514
-      sources:
-        - { src: /img/award/ceremony.avif, type: image/avif }
-        - { src: /img/award/ceremony.webp, type: image/webp }
 stack:
   [
     Java,

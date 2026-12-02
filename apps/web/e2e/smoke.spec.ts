@@ -995,9 +995,7 @@ for (const id of ['settlement-lab', 'payflow']) {
   });
 }
 
-test('006-T11 the award lightbox opens, moves between slides and closes on X, Esc and the backdrop', async ({
-  page,
-}) => {
+test('006-T11 the award lightbox opens and closes on X, Esc and the backdrop', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/experience');
   const trigger = page.getByRole('button', { name: /View award/ });
@@ -1006,8 +1004,6 @@ test('006-T11 the award lightbox opens, moves between slides and closes on X, Es
   await trigger.click();
   await expect(dialog).toBeVisible();
   await expect(page.getByAltText('Rising Star Award certificate, September 2025')).toBeVisible();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByAltText('Siddhesh receiving the Rising Star Award')).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();

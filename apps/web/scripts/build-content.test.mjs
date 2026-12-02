@@ -1412,14 +1412,14 @@ test('REQ-HOME-104 homeSummary is optional, kept when present, and must not be e
 });
 
 // --- experience.award: thumbnail and lightbox slides (006 T11), dated resume file (006 T12) ----------
-test('006-T11 the ReBIT award has a thumbnail and two slides whose files exist, and its text names no employer', async () => {
+test('006-T11 the ReBIT award has a thumbnail and one slide whose files exist, and its text names no employer', async () => {
   const { content, errors } = await buildContent({ contentDir: REAL });
   assert.deepEqual(errors, []);
   const award = content.experience.find((r) => r.id === '2024-11-rebit').award;
   assert.equal(award.label, 'Rising Star Award · September 2025');
   assert.deepEqual(
     award.slides.map((s) => s.alt),
-    ['Rising Star Award certificate, September 2025', 'Siddhesh receiving the Rising Star Award'],
+    ['Rising Star Award certificate, September 2025'],
   );
   for (const img of [award.thumb, ...award.slides]) {
     for (const src of [img.src, ...img.sources.map((s) => s.src)]) {

@@ -76,6 +76,8 @@
   }
 }
 
+// The award sits under the list, in the list column.
 .recognition .award {
-  margin-top: 1.25rem;
+  grid-column: -2 / -1;
+  margin-top: var(--space-2);
 }

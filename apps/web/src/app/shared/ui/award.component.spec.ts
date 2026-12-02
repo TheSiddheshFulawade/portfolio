@@ -46,24 +46,6 @@ describe('AwardComponent (006 T11)', () => {
     expect(dialog.textContent).toContain(award.slides[0].caption);
   });
 
-  it('006-T11 Next, Previous and the arrow keys move between slides and wrap', async () => {
-    const { trigger, dialog, fixture } = await setup();
-    fireEvent.click(trigger);
-    fixture.detectChanges();
-    fireEvent.click(screen.getByRole('button', { name: content.site.ui['awardNext'] }));
-    fixture.detectChanges();
-    expect(screen.getByAltText(award.slides[1].alt)).toBeTruthy();
-    fireEvent.keyDown(dialog, { key: 'ArrowRight' });
-    fixture.detectChanges();
-    expect(screen.getByAltText(award.slides[0].alt)).toBeTruthy();
-    fireEvent.keyDown(dialog, { key: 'ArrowLeft' });
-    fixture.detectChanges();
-    expect(screen.getByAltText(award.slides[1].alt)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: content.site.ui['awardPrevious'] }));
-    fixture.detectChanges();
-    expect(screen.getByAltText(award.slides[0].alt)).toBeTruthy();
-  });
-
   it('006-T11 closes on the X button and returns focus to the thumbnail', async () => {
     const { trigger, dialog, fixture } = await setup();
     fireEvent.click(trigger);
