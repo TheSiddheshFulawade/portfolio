@@ -211,25 +211,29 @@
         </dl>
       </section>
     </div>
+    <!-- Spec 006 T9: the step log sits under the flow column on desktop, after the verdict on mobile. -->
+    <section class="part log-part" aria-labelledby="board-log">
+      <h3 id="board-log">{{ copy.log.heading }}</h3>
+      <div class="rest-box">
+        @if (!started()) {
+          <p class="placeholder">{{ copy.logEmpty }}</p>
+        }
+        <ol #log class="log" role="log" tabindex="0" aria-labelledby="board-log">
+          @for (line of lines(); track line.i) {
+            <li [class]="'l-' + line.kind">{{ line.text }}</li>
+          }
+        </ol>
+      </div>
+    </section>
   </div>
 
-  <section class="part log-part" aria-labelledby="board-log">
-    <h3 id="board-log">{{ copy.log.heading }}</h3>
-    <div class="rest-box">
-      @if (!started()) {
-        <p class="placeholder">{{ copy.logEmpty }}</p>
-      }
-      <ol #log class="log" role="log" tabindex="0" aria-labelledby="board-log">
-        @for (line of lines(); track line.i) {
-          <li [class]="'l-' + line.kind">{{ line.text }}</li>
-        }
-      </ol>
-    </div>
-  </section>
-
+  <!-- Spec 006 T8: native disclosure; the text stays in the prerendered HTML. -->
   <div class="notes">
-    @for (note of copy.notes; track $index) {
-      <p class="note-text">{{ note }}</p>
-    }
+    <details class="fold">
+      <summary>{{ copy.aboutModel }}</summary>
+      @for (note of copy.notes; track $index) {
+        <p class="note-text">{{ note }}</p>
+      }
+    </details>
   </div>
 </div>

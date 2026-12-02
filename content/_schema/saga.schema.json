@@ -39,6 +39,8 @@
         "label": { "$ref": "#/definitions/text" },
         "lead": { "$ref": "#/definitions/text" },
         "reversed": { "$ref": "#/definitions/text" },
+        "aboutModel": { "$ref": "#/definitions/text" },
+        "reversedSummary": { "$ref": "#/definitions/text" },
         "notes": {
           "type": "array",
           "minItems": 1,

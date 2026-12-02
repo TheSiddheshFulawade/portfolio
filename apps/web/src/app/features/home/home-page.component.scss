@@ -7,10 +7,10 @@
 // Hero. Without profile.photo the layout closes up to one column (REQ-UI-105).
 .hero {
   display: grid;
-  gap: clamp(2.5rem, 7vw, 6.5rem);
+  gap: clamp(1.25rem, 7vw, 6.5rem);
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(3rem, 6vw, 5rem);
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(2.5rem, 5vw, 4rem);
 
   @media (min-width: 60rem) {
     &:has(.photo) {
@@ -19,50 +19,111 @@
   }
 
   .role {
-    margin-bottom: 1.4rem;
+    margin-bottom: 1rem;
     color: var(--dim);
   }
 
+  // Spec 006 T7: a smaller cap than --size-hero so the essentials fit the first screen on desktop.
   h1 {
-    font-size: var(--size-hero);
+    font-size: clamp(2.1rem, 4.2vw, 3.4rem);
     letter-spacing: -0.015em;
     line-height: 1.05;
   }
 
   .lead {
     max-width: 37rem;
-    margin-top: 1.7rem;
+    margin-top: 1.2rem;
+  }
+
+  .name {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+
+  // Spec 006 T7: location, current role and key skills on two short rows.
+  .glance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin: 1.6rem 0 0;
+    font-size: var(--size-note);
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-2);
+    }
+
+    dt {
+      color: var(--dim);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--text);
+    }
+
+    .skills {
+      flex-basis: 100%;
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    // A trailing separator, so a wrapped line never starts with a dot.
+    li:not(:last-child)::after {
+      margin-left: var(--space-2);
+      color: var(--dim);
+      content: '·';
+    }
+  }
+
+  // The two projects as compact cards.
+  .mini {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+    margin: 1.6rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 40rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    a {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      height: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--panel);
+      color: var(--text);
+      font-size: var(--size-note);
+      text-decoration: none;
+    }
+
+    a:hover strong,
+    a:focus-visible strong {
+      color: var(--accent);
+    }
+
+    strong {
+      color: var(--text-strong);
+      font-weight: 600;
+    }
   }
 
   .acts {
-    margin-top: 2.1rem;
-  }
-
-  .where {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.6rem;
-    margin-top: 2.1rem;
-    color: var(--dim);
-    font-size: var(--size-note);
-  }
-
-  .where a {
-    color: var(--text);
-  }
-
-  // On a phone the line breaks in fixed places (place; profiles; email), so the web font arriving after the
-  // fallback cannot re-wrap it and push the page down (CLS).
-  @media (max-width: 30rem) {
-    .where {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-
-      > :first-child,
-      > :last-child {
-        grid-column: 1 / -1;
-      }
-    }
+    margin-top: 1.6rem;
   }
 }
 
@@ -87,9 +148,10 @@
 .photo {
   margin: 0;
 
+  // Spec 006 T7: a small avatar above the name on phones and tablets, so the essentials stay in the first screen.
   @media (max-width: 59.99rem) {
     order: -1;
-    width: 11.5rem;
+    width: 6rem;
   }
 
   picture {

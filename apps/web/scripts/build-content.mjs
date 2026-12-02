@@ -25,6 +25,10 @@ export const HOME_UI_KEYS = [
   'reason',
   'cost',
   'technologies',
+  'glanceLocation',
+  'glanceNow',
+  'glanceSkills',
+  'glanceContact',
 ];
 
 const omit = (object, keys) =>

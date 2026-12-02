@@ -95,10 +95,17 @@
     </ol>
   </section>
 
+  <!-- Spec 006 T8: native disclosure; the text stays in the prerendered HTML. -->
   <div class="notes">
-    <p class="note-text reversed">{{ copy.reversed }}</p>
-    @for (note of copy.notes; track $index) {
-      <p class="note-text">{{ note }}</p>
-    }
+    <details class="fold">
+      <summary>{{ copy.reversedSummary }}</summary>
+      <p class="note-text reversed">{{ copy.reversed }}</p>
+    </details>
+    <details class="fold">
+      <summary>{{ copy.aboutModel }}</summary>
+      @for (note of copy.notes; track $index) {
+        <p class="note-text">{{ note }}</p>
+      }
+    </details>
   </div>
 </section>

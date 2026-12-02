@@ -1,6 +1,8 @@
 <section class="wrap hero" aria-labelledby="home-title">
   <div class="intro">
-    <p class="role">{{ profile.headline }}</p>
+    <p class="role">
+      <strong class="name">{{ profile.name }}</strong> · {{ profile.headline }}
+    </p>
     <h1 id="home-title" [attr.aria-label]="hero.srSentence">
       {{ hero.lead }}
       <span class="swap">
@@ -13,25 +15,50 @@
     @if (hero.support; as support) {
       <p class="lead">{{ support }}</p>
     }
+    <!-- Spec 006 T7: the essentials in the first screen, all from content/. -->
+    <dl class="glance">
+      <div>
+        <dt>{{ ui['glanceLocation'] }}</dt>
+        <dd>{{ profile.location }}</dd>
+      </div>
+      @if (nowRole) {
+        <div>
+          <dt>{{ ui['glanceNow'] }}</dt>
+          <dd>{{ nowRole }}</dd>
+        </div>
+      }
+      <div class="skills">
+        <dt>{{ ui['glanceSkills'] }}</dt>
+        <dd>
+          <ul>
+            @for (skill of keySkills; track skill) {
+              <li>{{ skill }}</li>
+            }
+          </ul>
+        </dd>
+      </div>
+    </dl>
+    <ul class="mini" [attr.aria-label]="sections['selected']">
+      @for (project of featured; track project.id) {
+        <li>
+          <a [routerLink]="['/projects', project.id]">
+            <strong>{{ project.title }}</strong>
+            <span>{{ project.tagline }}</span>
+          </a>
+        </li>
+      }
+    </ul>
     <div class="acts">
-      <a class="btn solid" routerLink="/projects">
-        {{ ui['seeSystems'] }}
-        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 8h10M9 4l4 4-4 4" />
-        </svg>
-      </a>
-      <a class="btn" routerLink="/experience">{{ ui['readExperience'] }}</a>
       @if (profile.resume; as resume) {
-        <a class="btn" [href]="resume.url" download>{{ resume.label }}</a>
+        <a class="btn solid" [href]="resume.url" download>{{ resume.label }}</a>
       }
-    </div>
-    <p class="where">
-      <span>{{ profile.location }}</span>
       @for (link of profile.links; track link.id) {
-        <a [href]="link.url">{{ link.label }}</a>
+        <a class="btn" [href]="link.url" rel="me noopener">{{ link.label }}</a>
       }
-      <a [href]="'mailto:' + profile.email">{{ profile.email }}</a>
-    </p>
+      <a class="btn" [class.solid]="!profile.resume" routerLink="/contact">{{
+        ui['glanceContact']
+      }}</a>
+    </div>
   </div>
   @if (profile.photo; as photo) {
     <figure class="photo">
