@@ -35,7 +35,10 @@
     margin-top: 1.2rem;
   }
 
+  // Name and role on separate short lines: one long line wrapped differently before and after the web font
+  // loaded and shifted the hero (CI CLS 0.058).
   .name {
+    display: block;
     color: var(--text-strong);
     font-weight: 600;
   }

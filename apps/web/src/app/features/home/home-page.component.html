@@ -1,7 +1,8 @@
 <section class="wrap hero" aria-labelledby="home-title">
   <div class="intro">
     <p class="role">
-      <strong class="name">{{ profile.name }}</strong> · {{ profile.headline }}
+      <strong class="name">{{ profile.name }}</strong>
+      {{ profile.headline }}
     </p>
     <h1 id="home-title" [attr.aria-label]="hero.srSentence">
       {{ hero.lead }}
