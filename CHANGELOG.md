@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v1.3.2 (2026-12-02)
+
+- Rising Star Award (September 2025), text only: in the ReBIT recognition on Experience and as one line in the Home experience summary, with a new optional `homeRecognition` field (006 T10).
+- Resume PDF replaced with the corrected version (PDF, 221 KB), published with contact details and employer project details on the user's explicit approval of 2 Dec.
+
 ## v1.3.1 (2026-12-02)
 
 - Resume published on the user's explicit approval: download (PDF, 220 KB) in the Home hero, About, Contact and the footer; `/resume/*` noindex, cached one hour (006 REQ-RES-001).

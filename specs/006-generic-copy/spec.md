@@ -55,6 +55,6 @@ Approved by the user on 2026-12-01 (the session prompt is the spec). Phase 1 shi
 - [x] T7 [web] First screen "at a glance" (content/ data only).
 - [x] T8 [web] Long model notes collapse into native `<details>`; text unchanged and prerendered.
 - [x] T9 [web] Settlement Lab board grid without empty space; spacing pass with design tokens; CLS ≤ 0.05.
-- [ ] T10 [web] Rising Star Award row with a thumbnail and a native `<dialog>`; only images from `.cache/award/`.
-      Skipped 2 Dec: the image in `.cache/award/` shows the employer logo and a third party's name and signature
-      (constitution: no employer logos). Waiting on an edited image.
+- [x] T10 [web] Rising Star Award, **text only** (user, 2 Dec): no image, thumbnail or `<dialog>`, no file from `.cache/award/`.
+      Experience (ReBIT recognition): "Rising Star Award, ReBIT, September 2025, in recognition of performance and commitment."
+      Home experience summary: `homeRecognition` "Rising Star Award, September 2025" (no employer name).
