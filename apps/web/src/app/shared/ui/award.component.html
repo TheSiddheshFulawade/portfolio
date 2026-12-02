@@ -1,0 +1,59 @@
+@let a = award();
+<button #trigger type="button" class="thumb" aria-haspopup="dialog" (click)="open()">
+  <picture>
+    @for (s of a.thumb.sources ?? []; track s.src) {
+      <source [attr.srcset]="s.src" [attr.type]="s.type" />
+    }
+    <img
+      [src]="a.thumb.src"
+      [alt]="a.thumb.alt"
+      [width]="a.thumb.width"
+      [height]="a.thumb.height"
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+  <span class="text">
+    <span class="label">{{ a.label }}</span>
+    <span class="action">{{ a.action }}</span>
+  </span>
+</button>
+
+<dialog
+  #dialog
+  class="lightbox"
+  tabindex="-1"
+  [attr.aria-label]="a.label"
+  (close)="closed()"
+  (click)="backdrop($event)"
+  (keydown)="key($event)"
+>
+  @if (opened()) {
+    @let s = slide();
+    <div class="frame">
+      <button type="button" class="close" (click)="close()" [attr.aria-label]="ui['awardClose']">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+      </button>
+      <figure>
+        <picture>
+          @for (src of s.sources ?? []; track src.src) {
+            <source [attr.srcset]="src.src" [attr.type]="src.type" />
+          }
+          <img [src]="s.src" [alt]="s.alt" [width]="s.width" [height]="s.height" decoding="async" />
+        </picture>
+        <figcaption>
+          {{ s.caption }}
+          @if (count() > 1) {
+            <span class="count">{{ index() + 1 }} {{ ui['awardOf'] }} {{ count() }}</span>
+          }
+        </figcaption>
+      </figure>
+      @if (count() > 1) {
+        <div class="nav">
+          <button type="button" class="btn" (click)="step(-1)">{{ ui['awardPrevious'] }}</button>
+          <button type="button" class="btn" (click)="step(1)">{{ ui['awardNext'] }}</button>
+        </div>
+      }
+    </div>
+  }
+</dialog>

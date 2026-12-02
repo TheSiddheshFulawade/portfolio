@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AwardComponent } from '../../shared/ui/award.component';
 import { RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content/content.service';
 import { resolveSkills } from '../../core/content/evidence';
@@ -12,7 +13,7 @@ import { formatMonthRange } from '../../shared/format/month';
  */
 @Component({
   selector: 'sf-home-details',
-  imports: [RouterLink],
+  imports: [AwardComponent, RouterLink],
   templateUrl: './home-details.component.html',
   styleUrl: './home-details.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,7 +31,7 @@ export class HomeDetailsComponent {
     title: role.title,
     location: role.location,
     summary: role.homeSummary ?? role.summary,
-    recognition: role.homeRecognition,
+    award: role.award,
     dates: formatMonthRange(role.start, role.end, this.ui['present'], this.content.site.locale),
   }));
 

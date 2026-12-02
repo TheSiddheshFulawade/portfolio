@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v1.3.3 (2026-12-02)
+
+- Rising Star Award thumbnail ("View award") on Home and the Experience page, opening a native `<dialog>` lightbox with the certificate, closes on X, Esc and the backdrop, focus returns to the thumbnail; AVIF/WebP/JPEG, full-size images load only when opened (006 T11, user approval 2 Dec).
+- Resume served at the dated path `/resume/Siddhesh-Fulawade-Resume-2026-12-02.pdf` with a 301 from the old path, so a swap never hits a stale edge cache; each future swap gets a new dated name (006 T12).
+
 ## v1.3.2 (2026-12-02)
 
 - Rising Star Award (September 2025), text only: in the ReBIT recognition on Experience and as one line in the Home experience summary, with a new optional `homeRecognition` field (006 T10).

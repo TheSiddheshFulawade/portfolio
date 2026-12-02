@@ -75,3 +75,9 @@
     grid-template-columns: 11.5rem minmax(0, 1fr);
   }
 }
+
+// The award sits under the list, in the list column.
+.recognition .award {
+  grid-column: -2 / -1;
+  margin-top: var(--space-2);
+}
