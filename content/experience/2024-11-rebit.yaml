@@ -16,8 +16,6 @@ summary: >-
   payment modules.
 # Shown on Home instead of `summary`: Home names no employer or system (REQ-HOME-104).
 homeSummary: Contributor to a central bank's next-generation core banking solution, on RTGS and NEFT payment modules.
-# Shown on Home under the summary (006 T10, text only, no employer name).
-homeRecognition: Rising Star Award, September 2025
 highlights:
   - theme: Transaction processing
     items:
@@ -36,6 +34,36 @@ highlights:
       - Led end-to-end deployments on OpenShift with Docker and Jenkins, cutting deployment time by 40%.
 recognition:
   - Rising Star Award, ReBIT, September 2025, in recognition of performance and commitment.
+# Thumbnail and lightbox on Home and Experience (006 T11, user approval 2 Dec). Labels, alt text and captions name no
+# employer: Home shows them too (REQ-HOME-104).
+award:
+  label: Rising Star Award · September 2025
+  action: View award
+  thumb:
+    src: /img/award/certificate-thumb.jpg
+    alt: ""
+    width: 240
+    height: 184
+    sources:
+      - { src: /img/award/certificate-thumb.avif, type: image/avif }
+      - { src: /img/award/certificate-thumb.webp, type: image/webp }
+  slides:
+    - src: /img/award/certificate.jpg
+      alt: Rising Star Award certificate, September 2025
+      caption: The Rising Star Award certificate, September 2025.
+      width: 1600
+      height: 1228
+      sources:
+        - { src: /img/award/certificate.avif, type: image/avif }
+        - { src: /img/award/certificate.webp, type: image/webp }
+    - src: /img/award/ceremony.jpg
+      alt: Siddhesh receiving the Rising Star Award
+      caption: Receiving the Rising Star Award at the ceremony.
+      width: 800
+      height: 1514
+      sources:
+        - { src: /img/award/ceremony.avif, type: image/avif }
+        - { src: /img/award/ceremony.webp, type: image/webp }
 stack:
   [
     Java,

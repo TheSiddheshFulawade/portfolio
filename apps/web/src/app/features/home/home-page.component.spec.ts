@@ -272,7 +272,7 @@ describe('HomePageComponent', () => {
     it('REQ-UI-105 without profile.photo there is no image and no placeholder', async () => {
       const { container } = await setup({ providers: [profileWith({ photo: undefined })] });
 
-      expect(container.querySelectorAll('img')).toHaveLength(0);
+      expect(container.querySelectorAll('img:not(sf-award img)')).toHaveLength(0);
       expect(container.querySelector('[class*="placeholder" i], [data-placeholder]')).toBeNull();
     });
 
@@ -284,7 +284,7 @@ describe('HomePageComponent', () => {
         height: 1500,
       };
       const { container } = await setup({ providers: [profileWith({ photo })] });
-      const images = container.querySelectorAll('img');
+      const images = container.querySelectorAll('img:not(sf-award img)');
 
       expect(images).toHaveLength(1);
       expect(images[0].getAttribute('src')).toContain('photo.webp');
@@ -306,9 +306,9 @@ describe('HomePageComponent', () => {
       };
       const { container } = await setup({ providers: [profileWith({ photo })] });
 
-      const picture = container.querySelector('picture')!;
+      const picture = container.querySelector('picture:not(sf-award picture)')!;
       expect(picture).not.toBeNull();
-      const sources = [...picture.querySelectorAll('source')];
+      const sources = [...picture.querySelectorAll('source:not(sf-award source)')];
       expect(sources.map((s) => s.getAttribute('type'))).toEqual(['image/avif', 'image/webp']);
       expect(sources.map((s) => s.getAttribute('srcset'))).toEqual([
         '/img/portrait.avif',
@@ -321,7 +321,7 @@ describe('HomePageComponent', () => {
       expect(img.getAttribute('width')).toBe('520');
       expect(img.getAttribute('height')).toBe('650');
       expect(img.classList.contains('frame')).toBe(true);
-      expect(container.querySelectorAll('img')).toHaveLength(1);
+      expect(container.querySelectorAll('img:not(sf-award img)')).toHaveLength(1);
     });
 
     it('REQ-PERF-102 the portrait is the LCP image: fetchpriority high and not lazy', async () => {
@@ -337,14 +337,14 @@ describe('HomePageComponent', () => {
       const photo = { src: '/photo.jpg', alt: 'Portrait', width: 520, height: 650 };
       const { container } = await setup({ providers: [profileWith({ photo })] });
 
-      expect(container.querySelectorAll('source')).toHaveLength(0);
-      expect(container.querySelectorAll('img')).toHaveLength(1);
+      expect(container.querySelectorAll('source:not(sf-award source)')).toHaveLength(0);
+      expect(container.querySelectorAll('img:not(sf-award img)')).toHaveLength(1);
     });
 
     it('REQ-UI-105 without profile.photo there is no picture element either', async () => {
       const { container } = await setup({ providers: [profileWith({ photo: undefined })] });
 
-      expect(container.querySelector('picture')).toBeNull();
+      expect(container.querySelector('picture:not(sf-award picture)')).toBeNull();
     });
   });
 
@@ -696,8 +696,7 @@ describe('HomePageComponent', () => {
         expect(norm(section.textContent)).toContain(dates);
         expect(norm(section.textContent)).toContain(role.location);
         expect(within(section).getByText(role.homeSummary ?? role.summary)).toBeTruthy();
-        if (role.homeRecognition)
-          expect(within(section).getByText(role.homeRecognition)).toBeTruthy();
+        if (role.award) expect(norm(section.textContent)).toContain(role.award.label);
       }
       expect(
         within(section)

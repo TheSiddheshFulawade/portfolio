@@ -58,3 +58,6 @@ Approved by the user on 2026-12-01 (the session prompt is the spec). Phase 1 shi
 - [x] T10 [web] Rising Star Award, **text only** (user, 2 Dec): no image, thumbnail or `<dialog>`, no file from `.cache/award/`.
       Experience (ReBIT recognition): "Rising Star Award, ReBIT, September 2025, in recognition of performance and commitment."
       Home experience summary: `homeRecognition` "Rising Star Award, September 2025" (no employer name).
+- [x] T11 [web] Award thumbnail and native `<dialog>` lightbox (certificate + ceremony photo) on Home and Experience
+      (user, 2 Dec: HR encourages sharing, the ReBIT logo is fine on the image). Replaces `homeRecognition` with `award`.
+- [x] T12 [web] Resume at a dated file name with a 301 from the old path; a new dated name on every swap (user, 2 Dec).
