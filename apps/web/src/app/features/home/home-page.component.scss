@@ -16,6 +16,13 @@
     &:has(.photo) {
       grid-template-columns: minmax(0, 1fr) 19.5rem;
     }
+
+    // Spec 006: pinned under the headline instead of centred on the intro, so the portrait does not move when the
+    // intro's height changes as the web font arrives.
+    .photo {
+      align-self: start;
+      margin-top: 8.5rem;
+    }
   }
 
   .role {
