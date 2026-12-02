@@ -79,3 +79,15 @@ test('REQ-PERF-001 the build passes when every page is inlined', () => {
   assert.equal(main([root], { log: quiet, error: quiet }), 0);
   assert.doesNotMatch(readFileSync(join(root, 'browser', 'index.html'), 'utf8'), /theme-init\.js/);
 });
+
+test('spec 006 modulepreload hrefs become root-absolute so Cloudflare Early Hints resolve them', () => {
+  const html =
+    '<head><link rel="modulepreload" href="chunk-AB_c-1.js"><link rel="modulepreload" href="/chunk-X.js"></head>';
+
+  const out = inlinePage(html, () => '');
+
+  assert.equal(
+    out,
+    '<head><link rel="modulepreload" href="/chunk-AB_c-1.js"><link rel="modulepreload" href="/chunk-X.js"></head>',
+  );
+});

@@ -49,10 +49,11 @@
     format('woff2');
 }
 
-/* Fallbacks sized to the web fonts (measured text width against Arial, and Arial Bold for the 600 heading face), so the swap moves little. */
+/* Fallbacks sized to the web fonts (measured text width against Arial, and Arial Bold for the 600 heading face), so the swap moves little.
+   Liberation Sans has Arial's metrics and is what Linux has instead of Arial (spec 006: the CI runner's swap shifted Home by 0.056). */
 @font-face {
   font-family: 'Plex Sans Fallback';
-  src: local('Arial');
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
   size-adjust: 101.8%;
   ascent-override: 100.7%;
   descent-override: 27%;
@@ -60,7 +61,9 @@
 }
 @font-face {
   font-family: 'Plex Condensed Fallback';
-  src: local('Arial Bold'), local('Arial-BoldMT');
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
   font-weight: 600;
   size-adjust: 88.5%;
   ascent-override: 115.8%;

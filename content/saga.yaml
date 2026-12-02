@@ -16,6 +16,9 @@ board:
     - "A redelivered message keeps its message id, and the inbox drops it. A command the sweeper re-sends gets a new message id and a higher attempt number, and the wallet's hold row and risk-service's decision row stop a second effect. Replies count only for the payment's current attempt, except while it releases a hold: the wallet's answer to any release attempt states the hold's final state, so it counts."
     - Capture moves the balance at once, as in PayFlow. In card payments a capture submits the payment for clearing, and money moves at settlement.
   reversed: 'REVERSED is an authorisation reversal. Any hold was released and nothing was captured, so this payment moved no money between the wallets: whatever it held is back in the payer''s available balance.'
+  # Spec 006 T8: summaries of the collapsed notes and REVERSED note (text stays in the prerendered HTML).
+  aboutModel: About this model
+  reversedSummary: What REVERSED means
   controls:
     scenario: Scenario
     run: Run

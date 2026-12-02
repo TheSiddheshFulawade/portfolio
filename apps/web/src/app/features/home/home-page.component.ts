@@ -40,6 +40,7 @@ export class HomePageComponent {
   protected readonly profile = this.content.profile;
   protected readonly site = this.content.site;
   protected readonly hero = homeContent.hero;
+  protected readonly sections = homeContent.sections;
   protected readonly ui = { ...this.content.site.ui, ...homeContent.ui };
   protected readonly featured = this.content.featuredProjects;
 
@@ -50,6 +51,14 @@ export class HomePageComponent {
       ...this.content.experience.flatMap((e) => e.stack),
     ]),
   ];
+
+  /** First screen (spec 006 T7): the six technologies the strip lists first (the featured systems' stacks). */
+  protected readonly keySkills = this.technologies.slice(0, 6);
+
+  /** The current role by title only: no employer name on Home (brief decision 4). */
+  protected readonly nowRole = [...this.content.experience].sort((a, b) =>
+    b.start.localeCompare(a.start),
+  )[0]?.title;
 
   /** True while the user has paused the technology strip (REQ-HOME-102). */
   protected readonly paused = signal(false);

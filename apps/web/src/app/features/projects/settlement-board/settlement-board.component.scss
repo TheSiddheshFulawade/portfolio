@@ -120,13 +120,29 @@ select {
 
 // Layout: flow | verify from 60rem, one column below
 
+// Spec 006 T9: flow and step log on the left, verdict on the right spanning both, so no column stays empty.
 .lab {
   display: grid;
+  grid-template-areas: 'flow' 'verify' 'log';
   grid-template-columns: minmax(0, 1fr);
 
   @media (min-width: 60rem) {
+    grid-template-areas: 'flow verify' 'log verify';
     grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-rows: auto 1fr;
   }
+}
+
+.flow {
+  grid-area: flow;
+}
+
+.verify {
+  grid-area: verify;
+}
+
+.log-part {
+  grid-area: log;
 }
 
 .flow,
@@ -318,7 +334,8 @@ select {
     display: grid;
     align-content: start;
     gap: 2px;
-    min-height: 3.4rem;
+    // Spec 006 T9: as tall as the two-line idle card, so a card does not shrink when its worker starts (CLS).
+    min-height: 4.4rem;
     padding: var(--space-2);
     border: 1px solid var(--line-2);
     border-radius: var(--radius-control);
@@ -552,5 +569,35 @@ select {
 
   p {
     margin: 0;
+  }
+}
+
+// Spec 006 T9: on desktop the step log fills its grid row (as tall as the verdict column beside it) and scrolls
+// inside it, so the board keeps one height while lines arrive (no layout shift).
+@media (min-width: 60rem) {
+  .log-part {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .log-part .rest-box {
+    flex: 1;
+    min-height: 12rem;
+  }
+
+  .log-part .log {
+    position: absolute;
+    inset: 0;
+    max-height: none;
+  }
+}
+
+// Spec 006 T9: on desktop the verdict column sets the board height; reserve the status box for its longest text
+// and the no-deadlock line, so the board keeps one height through a run (CLS <= 0.05).
+@media (min-width: 60rem) {
+  .status-box {
+    min-height: 9.5rem;
+    align-content: start;
   }
 }

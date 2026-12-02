@@ -33,9 +33,11 @@ bio:
     Before that, I built backends for a Finland-based news startup (Azure Functions, vector
     search, GPT summaries) and for four med-tech research projects at a university lab.
 email: hello@siddheshfulawade.com
-# Resume (spec 006 REQ-RES-001): held back until the PDF passes technical-auditor (.cache/accuracy/006-technical.md).
-# To publish: put the PDF at apps/web/public/resume/Siddhesh-Fulawade-Resume.pdf and add
-#   resume: { label: "Download resume (PDF, NNN KB)", url: /resume/Siddhesh-Fulawade-Resume.pdf }
+# Resume (spec 006 REQ-RES-001). Published on the user's explicit approval of this exact file on 2 Dec 2026, over the open
+# technical-audit findings in .cache/accuracy/006-technical.md (R1 to R10), including the phone number and personal email in it.
+resume:
+  label: Download resume (PDF, 220 KB)
+  url: /resume/Siddhesh-Fulawade-Resume.pdf
 links:
   - id: github
     label: GitHub

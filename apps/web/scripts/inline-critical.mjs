@@ -37,6 +37,10 @@ export function inlinePage(html, read) {
       .join('');
     out = out.replace(SHEET, () => `${fonts}<style>${css}</style>`);
   }
+  // Cloudflare Pages turns <link rel="modulepreload"> into Early Hints (103 Link headers), which resolve a
+  // relative href against the page URL, not <base href>: /projects/payflow/chunk-X.js answers 404. Root-absolute
+  // hrefs resolve the same in both (spec 006, found in the v1.3.0 production check).
+  out = out.replace(/(<link rel="modulepreload" href=")(chunk-[\w-]+\.js")/g, '$1/$2');
   return out;
 }
 

@@ -43,7 +43,17 @@ describe('SiteFooterComponent resume (spec 006 REQ-RES-001)', () => {
   });
 
   it('REQ-RES-001 shows no resume link while the profile has none', async () => {
-    await render(SiteFooterComponent);
+    await render(SiteFooterComponent, {
+      providers: [
+        {
+          provide: ContentService,
+          useFactory: () => {
+            const real = new ContentService();
+            return Object.assign(real, { profile: { ...real.profile, resume: undefined } });
+          },
+        },
+      ],
+    });
 
     expect(screen.queryByRole('link', { name: /resume/i })).toBeNull();
   });
