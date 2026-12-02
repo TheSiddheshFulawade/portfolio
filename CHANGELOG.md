@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.1 (2026-12-02)
+
 - Resume published on the user's explicit approval: download (PDF, 220 KB) in the Home hero, About, Contact and the footer; `/resume/*` noindex, cached one hour (006 REQ-RES-001).
 
 - Home first screen "at a glance": name, role, location, current role (no employer), six key skills, both projects as compact cards, GitHub, LinkedIn and Contact buttons (resume button when configured); smaller hero headline cap (006 T7).
