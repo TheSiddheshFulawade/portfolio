@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Resume published on the user's explicit approval: download (PDF, 220 KB) in the Home hero, About, Contact and the footer; `/resume/*` noindex, cached one hour (006 REQ-RES-001).
+
 - Home first screen "at a glance": name, role, location, current role (no employer), six key skills, both projects as compact cards, GitHub, LinkedIn and Contact buttons (resume button when configured); smaller hero headline cap (006 T7).
 - Board notes collapse into native <details> ("About this model", "What REVERSED means"), text unchanged and prerendered (006 T8).
 - Settlement Lab board: step log beside the verdict under the flow column on desktop, filling its row (no blank area); worker cards and the status box keep one height through a run (CLS 0.24 to 0.005 at 1440 px); 44 px note summaries; Home avatar 6rem on phones (006 T9).

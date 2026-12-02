@@ -22,6 +22,6 @@
 
 @if (profile.resume; as resume) {
   <p>
-    <a class="button" [href]="resume.url">{{ resume.label }}</a>
+    <a class="button" [href]="resume.url" download>{{ resume.label }}</a>
   </p>
 }
