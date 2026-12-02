@@ -15,8 +15,12 @@
   text-align: left;
   cursor: pointer;
 
+  max-width: 100%;
+
+  // The thumbnail keeps its 120 px in a narrow column; the text wraps instead.
   img {
     display: block;
+    flex: none;
     width: 120px;
     height: auto;
     border: 1px solid var(--line-2);
@@ -26,6 +30,11 @@
   .text {
     display: grid;
     gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .label {
+    text-wrap: balance;
   }
 
   .label {
